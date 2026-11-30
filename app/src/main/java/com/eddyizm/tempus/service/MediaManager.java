@@ -273,6 +273,7 @@ public class MediaManager {
 
     @OptIn(markerClass = UnstableApi.class)
     public static void startQueue(ListenableFuture<MediaBrowser> mediaBrowserListenableFuture, List<Child> media, int startIndex, long startPositionMs) {
+        com.eddyizm.tempus.hub.HubPlaySource.bind(media);
         if (LanRemoteSession.routeSongs(media, "replace", startIndex, startPositionMs)) return;
         if (mediaBrowserListenableFuture != null) {
 
@@ -323,6 +324,7 @@ public class MediaManager {
     }
 
     public static void startQueue(ListenableFuture<MediaBrowser> mediaBrowserListenableFuture, Child media) {
+        com.eddyizm.tempus.hub.HubPlaySource.bind(Collections.singletonList(media));
         if (LanRemoteSession.routeSongs(Collections.singletonList(media), "replace", 0)) return;
         if (mediaBrowserListenableFuture != null) {
             mediaBrowserListenableFuture.addListener(() -> {

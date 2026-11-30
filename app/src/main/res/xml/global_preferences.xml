@@ -1,5 +1,54 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.eddyizm.tempus.util.ClickablePreferenceCategory
+        app:key="hub_category"
+        app:title="@string/hub_category_title">
+        <EditTextPreference
+            android:key="hub_url"
+            android:title="@string/hub_url_title"
+            android:dialogTitle="@string/hub_url_title"
+            android:singleLine="true" />
+
+        <EditTextPreference
+            android:key="hub_token"
+            android:title="@string/hub_token_title"
+            android:dialogTitle="@string/hub_token_title"
+            android:singleLine="true" />
+
+        <Preference
+            android:key="hub_test"
+            android:title="@string/hub_test_title" />
+
+        <SwitchPreference
+            android:key="hub_report_plays"
+            android:defaultValue="true"
+            android:title="@string/hub_report_plays_title"
+            android:summary="@string/hub_report_plays_summary" />
+
+        <Preference
+            android:key="hub_downloads"
+            android:title="@string/hub_downloads_title"
+            android:summary="@string/hub_downloads_pref_summary" />
+
+        <EditTextPreference
+            android:key="hub_ai_url"
+            android:title="@string/hub_ai_url_title"
+            android:dialogTitle="@string/hub_ai_url_title"
+            android:singleLine="true" />
+
+        <EditTextPreference
+            android:key="hub_ai_key"
+            android:title="@string/hub_ai_key_title"
+            android:dialogTitle="@string/hub_ai_key_title"
+            android:singleLine="true" />
+
+        <EditTextPreference
+            android:key="hub_ai_model"
+            android:title="@string/hub_ai_model_title"
+            android:dialogTitle="@string/hub_ai_model_title"
+            android:singleLine="true" />
+    </com.eddyizm.tempus.util.ClickablePreferenceCategory>
+
     <com.eddyizm.tempus.util.ClickablePreferenceCategory app:title="@string/settings_title_general">
         <Preference
             android:key="logout"

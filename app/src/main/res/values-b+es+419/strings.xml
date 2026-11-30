@@ -54,7 +54,7 @@
     <string name="album_page_release_dates_label">Lanzado el %1$s, originalmente %2$s</string>
     <string name="album_page_shuffle_button">Aleatorio</string>
     <string name="album_page_tracks_count_and_duration">%1$d canciones  •  %2$d minutos</string>
-    <string name="app_name">Tempus</string>
+    <string name="app_name">mySymphosiyum</string>
     <string name="artist_adapter_radio_station_starting">Buscando…</string>
     <string name="artist_bottom_sheet_instant_mix">Mix instantáneo</string>
     <string name="artist_bottom_sheet_shuffle">Reproducir Aleatoriamente</string>

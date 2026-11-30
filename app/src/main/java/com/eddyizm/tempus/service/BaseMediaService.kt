@@ -343,7 +343,12 @@ open class BaseMediaService : MediaLibraryService(), MediaManager.QueueTarget {
     private var restartableUntilMs = 0L
     private val restartAfterErrorWindowMs = 60_000L
 
+    // Symphony Hub: one play reporter per player (exo, cast, upnp); only the active one plays.
+    private val hubReporters = mutableListOf<com.eddyizm.tempus.hub.HubPlayReporter>()
+
     fun initializePlayerListener(player: Player) {
+        hubReporters.add(com.eddyizm.tempus.hub.HubPlayReporter(player).also { player.addListener(it) })
+        if (player === exoplayer) com.eddyizm.tempus.hub.HubRadio.attach(player, this)
         player.addListener(object : Player.Listener {
             override fun onPlayerError(error: PlaybackException) {
                 // A network switch (WiFi <-> mobile) surfaces here as a source/network
@@ -882,6 +887,7 @@ open class BaseMediaService : MediaLibraryService(), MediaManager.QueueTarget {
         applyUpnpSwitch()
         App.getInstance().preferences.registerOnSharedPreferenceChangeListener(upnpSwitchListener)
         restorePlayerFromQueue(mediaLibrarySession.player)
+        com.eddyizm.tempus.hub.HubPlayQueue.flushAsync()
     }
 
     override fun onGetSession(controllerInfo: ControllerInfo): MediaLibrarySession {
@@ -906,6 +912,8 @@ open class BaseMediaService : MediaLibraryService(), MediaManager.QueueTarget {
         if (::bitmapLoader.isInitialized) bitmapLoader.shutdown()
         App.getInstance().preferences.unregisterOnSharedPreferenceChangeListener(upnpSwitchListener)
         releaseUpnpRoutes()
+        hubReporters.forEach { it.release() }
+        hubReporters.clear()
         releasePlayers()
         mediaLibrarySession.release()
         super.onDestroy()

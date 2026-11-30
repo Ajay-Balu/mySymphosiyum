@@ -37,6 +37,14 @@
         android:title="@string/menu_unpin_button"
         app:showAsAction="never" />
     <item
+        android:id="@+id/action_hub_similar_playlist"
+        android:title="@string/hub_menu_add_similar"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_hub_playlist_history"
+        android:title="@string/hub_menu_play_history"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_keep_synced"
         android:checkable="true"
         android:title="@string/menu_keep_synced_button"

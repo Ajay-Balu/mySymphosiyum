@@ -28,7 +28,7 @@
     <string name="album_page_release_dates_label">%1$s tarihinde yayınlandı, orijinali %2$s</string>
     <string name="album_page_shuffle_button">Karıştır</string>
     <string name="album_page_tracks_count_and_duration">%1$d parça  •  %2$d dakika</string>
-    <string name="app_name">Tempus</string>
+    <string name="app_name">mySymphosiyum</string>
     <string name="artist_adapter_radio_station_starting">Aranıyor…</string>
     <string name="artist_bottom_sheet_instant_mix">Anında karışım</string>
     <string name="artist_bottom_sheet_shuffle">Karıştır</string>

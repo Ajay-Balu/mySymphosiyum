@@ -358,6 +358,8 @@ public class SongBottomSheetDialog extends BottomSheetDialogFragment implements 
         }));
 
         share.setVisibility(Preferences.isSharingEnabled() ? View.VISIBLE : View.GONE);
+
+        com.eddyizm.tempus.hub.HubMenu.bindSongSheet(this, view, song, this::dismissBottomSheet);
     }
 
     @Override

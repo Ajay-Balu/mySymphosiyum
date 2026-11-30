@@ -54,7 +54,7 @@
     <string name="album_page_release_dates_label">%1$s argitaratua, jatorriz %2$s</string>
     <string name="album_page_shuffle_button">Nahastu</string>
     <string name="album_page_tracks_count_and_duration">%1$d abesti  •  %2$d minutu</string>
-    <string name="app_name">Tempus</string>
+    <string name="app_name">mySymphosiyum</string>
     <string name="artist_adapter_radio_station_starting">Bilatzen…</string>
     <string name="artist_bottom_sheet_instant_mix">Berehalako nahasketa</string>
     <string name="artist_bottom_sheet_shuffle">Nahastu</string>

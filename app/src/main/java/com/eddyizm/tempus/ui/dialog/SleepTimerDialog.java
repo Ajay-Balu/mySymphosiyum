@@ -26,12 +26,13 @@ public class SleepTimerDialog extends DialogFragment {
     // Sentinel values — must not collide with real minute counts.
     private static final int END_OF_TRACK = -2;
     private static final int CUSTOM       = -1;
+    private static final int AFTER_SONGS  = -3;
 
     /**
      * Minute values parallel to {@code R.array.sleep_timer_duration_labels}.
      * END_OF_TRACK and CUSTOM must be the last two entries.
      */
-    private static final int[] MINUTE_VALUES = {5, 10, 15, 20, 30, 45, 60, END_OF_TRACK, CUSTOM};
+    private static final int[] MINUTE_VALUES = {5, 10, 15, 20, 30, 45, 60, END_OF_TRACK, CUSTOM, AFTER_SONGS};
 
     private SleepTimerListener listener;
 
@@ -43,7 +44,10 @@ public class SleepTimerDialog extends DialogFragment {
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         // Labels come from strings.xml so they are fully localizable.
-        String[] labels = getResources().getStringArray(R.array.sleep_timer_duration_labels);
+        String[] baseLabels = getResources().getStringArray(R.array.sleep_timer_duration_labels);
+        // mySymphosiyum: "After N songs…" is appended in code so the translated arrays stay valid
+        String[] labels = java.util.Arrays.copyOf(baseLabels, baseLabels.length + 1);
+        labels[baseLabels.length] = getString(R.string.hub_sleep_after_songs);
 
         boolean remote = com.eddyizm.tempus.lan.LanRemoteSession.isActive();
         com.eddyizm.tempus.lan.LanRemoteState remoteState = com.eddyizm.tempus.lan.LanRemoteSession.current();
@@ -52,8 +56,11 @@ public class SleepTimerDialog extends DialogFragment {
         MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireActivity())
                 .setTitle(R.string.sleep_timer_dialog_title)
                 .setSingleChoiceItems(labels, -1, (dialog, which) -> {
-                    int value = MINUTE_VALUES[which];
-                    if (value == CUSTOM) {
+                    int value = which == labels.length - 1 ? AFTER_SONGS : MINUTE_VALUES[which];
+                    if (value == AFTER_SONGS) {
+                        dialog.dismiss();
+                        showSongsInputDialog();
+                    } else if (value == CUSTOM) {
                         dialog.dismiss();
                         showCustomInputDialog();
                     } else if (value == END_OF_TRACK) {
@@ -70,7 +77,9 @@ public class SleepTimerDialog extends DialogFragment {
         if (timerActive) {
             boolean isEndOfTrack = remote ? remoteState.getTimerEndOfTrack() : SleepTimerManager.getInstance().isEndOfTrack();
             String statusMessage;
-            if (isEndOfTrack) {
+            if (isEndOfTrack && !remote && SleepTimerManager.getInstance().getSongsLeft() > 1) {
+                statusMessage = SleepTimerManager.getInstance().getEndOfTrackLabel(requireContext());
+            } else if (isEndOfTrack) {
                 statusMessage = getString(R.string.sleep_timer_dialog_end_of_track_active);
             } else {
                 String remaining = remote ? remoteState.getTimerRemaining() : SleepTimerManager.getInstance().getRemainingFormatted();
@@ -84,6 +93,29 @@ public class SleepTimerDialog extends DialogFragment {
         }
 
         return builder.create();
+    }
+
+    private void showSongsInputDialog() {
+        android.widget.EditText input = new android.widget.EditText(requireContext());
+        input.setInputType(InputType.TYPE_CLASS_NUMBER);
+        input.setHint(getString(R.string.hub_sleep_songs_hint));
+        int dp16 = Math.round(16 * getResources().getDisplayMetrics().density);
+        input.setPadding(dp16, dp16, dp16, dp16);
+
+        new MaterialAlertDialogBuilder(requireActivity())
+                .setTitle(R.string.hub_sleep_after_songs)
+                .setView(input)
+                .setPositiveButton(R.string.sleep_timer_custom_set, (d, which) -> {
+                    try {
+                        int songs = Integer.parseInt(input.getText().toString().trim());
+                        if (songs > 0 && listener != null) {
+                            SleepTimerManager.getInstance().setPendingSongs(songs);
+                            listener.onEndOfTrackSet();
+                        }
+                    } catch (NumberFormatException ignored) {}
+                })
+                .setNegativeButton(R.string.sleep_timer_dialog_close, null)
+                .show();
     }
 
     private void showCustomInputDialog() {

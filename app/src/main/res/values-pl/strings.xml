@@ -53,7 +53,7 @@
     <string name="album_page_release_dates_label">Wydane %1$s, oryginalnie %2$s</string>
     <string name="album_page_shuffle_button">Odtwarzaj losowo</string>
     <string name="album_page_tracks_count_and_duration">%1$d utworów  •  %2$d minut</string>
-    <string name="app_name">Tempus</string>
+    <string name="app_name">mySymphosiyum</string>
     <string name="artist_adapter_radio_station_starting">Szukanie…</string>
     <string name="artist_bottom_sheet_instant_mix">Natychmiastowy mix mix</string>
     <string name="artist_bottom_sheet_shuffle">Odtwórz losowo</string>

@@ -7,6 +7,7 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
@@ -41,6 +42,16 @@
             android:resource="@drawable/ic_graphic_eq" />
 
         <activity android:name=".lan.LanPlaybackActivity" android:exported="false"
+            android:theme="@style/AppTheme" />
+        <activity android:name=".hub.HubDownloadsActivity" android:exported="false"
+            android:theme="@style/AppTheme" />
+        <activity android:name=".hub.HubResultsActivity" android:exported="false"
+            android:theme="@style/AppTheme" />
+        <activity android:name=".hub.HubHistoryActivity" android:exported="false"
+            android:theme="@style/AppTheme" />
+        <activity android:name=".hub.HubToolsActivity" android:exported="false"
+            android:theme="@style/AppTheme" />
+        <activity android:name=".hub.HubRecognizeActivity" android:exported="false"
             android:theme="@style/AppTheme" />
         <service android:name=".lan.LanReceiverService" android:exported="false"
             android:foregroundServiceType="connectedDevice" />

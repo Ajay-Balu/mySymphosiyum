@@ -28,7 +28,7 @@
     <string name="album_page_release_dates_label">发行日期：%1$s（原版发行于 %2$s）</string>
     <string name="album_page_shuffle_button">随机播放</string>
     <string name="album_page_tracks_count_and_duration">%1$d 首歌曲 • %2$d 分钟</string>
-    <string name="app_name">Tempus</string>
+    <string name="app_name">mySymphosiyum</string>
     <string name="artist_adapter_radio_station_starting">正在搜索...</string>
     <string name="artist_bottom_sheet_instant_mix">即时混听</string>
     <string name="artist_bottom_sheet_shuffle">随机播放</string>

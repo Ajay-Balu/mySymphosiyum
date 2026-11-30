@@ -221,6 +221,12 @@ public class PlaylistPageFragment extends Fragment implements ClickCallback {
             keptSynced = turnOn;
             if (turnOn) downloadMissing(playlistPageViewModel.songs().getValue());
             return true;
+        } else if (item.getItemId() == R.id.action_hub_similar_playlist) {
+            com.eddyizm.tempus.hub.HubMenu.similarForPlaylist(requireActivity(), playlistPageViewModel.getPlaylist().getId(), playlistPageViewModel.getPlaylist().getName());
+            return true;
+        } else if (item.getItemId() == R.id.action_hub_playlist_history) {
+            com.eddyizm.tempus.hub.HubMenu.historyFor(requireActivity(), "playlist", playlistPageViewModel.getPlaylist().getId(), playlistPageViewModel.getPlaylist().getName());
+            return true;
         } else if (item.getItemId() == R.id.action_pin_playlist) {
             playlistPageViewModel.setPinned(true);
             return true;
@@ -323,6 +329,8 @@ public class PlaylistPageFragment extends Fragment implements ClickCallback {
         bind.playlistNameLabel.setText(playlistPageViewModel.getPlaylist().getName());
         bind.playlistSongCountLabel.setText(getString(R.string.playlist_song_count, playlistPageViewModel.getPlaylist().getSongCount()));
         bind.playlistDurationLabel.setText(getString(R.string.playlist_duration, MusicUtil.getReadableDurationString(playlistPageViewModel.getPlaylist().getDuration(), false)));
+        bind.playlistDurationLabel.setTag(R.id.hub_plays_tag, null);
+        com.eddyizm.tempus.hub.HubMenu.showSourcePlays(this, "playlist", playlistPageViewModel.getPlaylist().getId(), bind.playlistDurationLabel);
 
         bind.animToolbar.setNavigationOnClickListener(v -> {
             hideKeyboard(v);
@@ -351,13 +359,13 @@ public class PlaylistPageFragment extends Fragment implements ClickCallback {
                                 }
 
                                 bind.playlistPagePlayButton.setOnClickListener(v -> {
-                                    MediaManager.startQueue(mediaBrowserListenableFuture, songs, 0);
+                                    markHubSource(); MediaManager.startQueue(mediaBrowserListenableFuture, songs, 0);
                                     activity.setBottomSheetInPeek(true);
                                 });
                                 bind.playlistPageShuffleButton.setOnClickListener(v -> {
                                     List<Child> shuffled = new ArrayList<>(songs);
                                     Collections.shuffle(shuffled);
-                                    MediaManager.startQueue(mediaBrowserListenableFuture, shuffled, 0);
+                                    markHubSource(); MediaManager.startQueue(mediaBrowserListenableFuture, shuffled, 0);
                                     activity.setBottomSheetInPeek(true);
                                 });
                             }
@@ -469,6 +477,8 @@ public class PlaylistPageFragment extends Fragment implements ClickCallback {
                 bind.playlistSongCountLabel.setText(getString(R.string.playlist_song_count, songs.size()));
                 long totalDuration = songs.stream().mapToLong(s -> s.getDuration() != null ? s.getDuration() : 0).sum();
                 bind.playlistDurationLabel.setText(getString(R.string.playlist_duration, MusicUtil.getReadableDurationString(totalDuration, false)));
+                bind.playlistDurationLabel.setTag(R.id.hub_plays_tag, null);
+                com.eddyizm.tempus.hub.HubMenu.showSourcePlays(this, "playlist", playlistPageViewModel.getPlaylist().getId(), bind.playlistDurationLabel);
                 if (keptSynced) syncIfChanged(songs);
             }
             reapplyPlayback();
@@ -485,7 +495,7 @@ public class PlaylistPageFragment extends Fragment implements ClickCallback {
 
     @Override
     public void onMediaClick(Bundle bundle) {
-        MediaManager.startQueue(mediaBrowserListenableFuture, bundle.getParcelableArrayList(Constants.TRACKS_OBJECT), bundle.getInt(Constants.ITEM_POSITION));
+        markHubSource(); MediaManager.startQueue(mediaBrowserListenableFuture, bundle.getParcelableArrayList(Constants.TRACKS_OBJECT), bundle.getInt(Constants.ITEM_POSITION));
         activity.setBottomSheetInPeek(true);
     }
 
@@ -540,5 +550,13 @@ public class PlaylistPageFragment extends Fragment implements ClickCallback {
 
     private void setMediaBrowserListenableFuture() {
         songHorizontalAdapter.setMediaBrowserListenableFuture(mediaBrowserListenableFuture);
+    }
+
+    /** Symphony Hub: tag the next queue as played from this playlist (history + playlist play count). */
+    private void markHubSource() {
+        if (playlistPageViewModel != null && playlistPageViewModel.getPlaylist() != null) {
+            com.eddyizm.tempus.hub.HubPlaySource.next("playlist", playlistPageViewModel.getPlaylist().getId(),
+                    playlistPageViewModel.getPlaylist().getName());
+        }
     }
 }

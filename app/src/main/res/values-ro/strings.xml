@@ -29,7 +29,7 @@
     <string name="album_page_release_dates_label">Lansat pe %1$s, inițial %2$s</string>
     <string name="album_page_shuffle_button">Amestecare</string>
     <string name="album_page_tracks_count_and_duration">%1$d cântece  •  %2$d minute</string>
-    <string name="app_name">Tempus</string>
+    <string name="app_name">mySymphosiyum</string>
     <string name="artist_adapter_radio_station_starting">Se caută…</string>
     <string name="artist_bottom_sheet_instant_mix">Mix instant</string>
     <string name="artist_bottom_sheet_shuffle">Amestecare</string>

@@ -66,6 +66,7 @@ public class SleepTimerManager {
     // SharedPreferences keys
     private static final String PREF_END_TIME_MS = "sleep_timer_end_time_ms";
     private static final String PREF_END_OF_TRACK = "sleep_timer_end_of_track";
+    private static final String PREF_SONGS_LEFT = "sleep_timer_songs_left";
 
     private static SleepTimerManager instance;
 
@@ -85,6 +86,13 @@ public class SleepTimerManager {
     private long endTimeMs = 0;
     private boolean active = false;
     private boolean endOfTrack = false;
+
+    /**
+     * mySymphosiyum: "stop after N songs". End-of-track mode with a counter; the fade only starts
+     * at the end of the last of the N songs. 1 = the classic "stop after this song".
+     */
+    private int songsLeft = 1;
+    private int pendingSongs = 0;
 
     private TickListener tickListener;
     private ServiceActionListener serviceActionListener;
@@ -120,6 +128,8 @@ public class SleepTimerManager {
      */
     public void startEndOfTrack() {
         cancelInternal(false);
+        songsLeft = pendingSongs > 0 ? pendingSongs : 1;
+        pendingSongs = 0;
         endOfTrack = true;
         active = true;
         endTimeMs = 0;
@@ -140,6 +150,24 @@ public class SleepTimerManager {
     /** Whether a countdown or end-of-track timer is currently armed. */
     public boolean isActive() {
         return active;
+    }
+
+    /** The next {@link #startEndOfTrack()} stops after this many songs instead of one. */
+    public void setPendingSongs(int songs) {
+        pendingSongs = Math.max(1, songs);
+    }
+
+    /** Songs left before the timer stops playback (end-of-track mode only). */
+    public int getSongsLeft() {
+        return songsLeft;
+    }
+
+    /** Label for the player: "End of track" or "3 songs left". */
+    public String getEndOfTrackLabel(android.content.Context context) {
+        if (songsLeft > 1) {
+            return context.getResources().getQuantityString(com.eddyizm.tempus.R.plurals.hub_sleep_songs_left, songsLeft, songsLeft);
+        }
+        return context.getString(com.eddyizm.tempus.R.string.sleep_timer_end_of_track_label);
     }
 
     /** Whether the active timer is in end-of-track (not countdown) mode. */
@@ -226,11 +254,27 @@ public class SleepTimerManager {
 
         endOfTrackPoller = new Runnable() {
             boolean fadeStarted = false;
+            String lastId = player.getCurrentMediaItem() != null ? player.getCurrentMediaItem().mediaId : null;
 
             @Override
             public void run() {
                 if (!isEndOfTrack()) return;
                 if (fadeStarted) return;
+
+                // "After N songs": each track change uses up one song
+                String id = player.getCurrentMediaItem() != null ? player.getCurrentMediaItem().mediaId : null;
+                if (id != null && !id.equals(lastId)) {
+                    lastId = id;
+                    if (songsLeft > 1) {
+                        songsLeft--;
+                        persistState();
+                        if (tickListener != null) tickListener.onTick(false);
+                    }
+                }
+                if (songsLeft > 1) {
+                    handler.postDelayed(this, 500);
+                    return;
+                }
 
                 long duration = player.getDuration();
                 long position = player.getCurrentPosition();
@@ -269,6 +313,7 @@ public class SleepTimerManager {
     private void cancelInternal(boolean notifyListener) {
         active = false;
         endOfTrack = false;
+        songsLeft = 1;
         endTimeMs = 0;
         abortCurrentFade = true;
         if (scheduledTick != null) {
@@ -313,6 +358,7 @@ public class SleepTimerManager {
         prefs.edit()
                 .putLong(PREF_END_TIME_MS, endTimeMs)
                 .putBoolean(PREF_END_OF_TRACK, endOfTrack)
+                .putInt(PREF_SONGS_LEFT, songsLeft)
                 .apply();
     }
 
@@ -339,6 +385,7 @@ public class SleepTimerManager {
         if (savedEndOfTrack) {
             // Restore end-of-track mode — no ticking, just re-arm the flag.
             endOfTrack = true;
+            songsLeft = Math.max(1, prefs.getInt(PREF_SONGS_LEFT, 1));
             active = true;
         } else if (savedEndTime > System.currentTimeMillis()) {
             // Restore countdown: the end time is still in the future.

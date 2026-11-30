@@ -21,6 +21,14 @@
         android:title="@string/menu_add_to_queue_button"
         app:showAsAction="never" />
     <item
+        android:id="@+id/action_hub_similar_album"
+        android:title="@string/hub_menu_similar_album"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_hub_album_history"
+        android:title="@string/hub_menu_play_history"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_rate_album"
         android:icon="@drawable/ic_add"
         android:title="@string/menu_rate_album"

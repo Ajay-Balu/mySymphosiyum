@@ -1,0 +1,42 @@
+# Service in the "music" stack in OMV (Services > Compose > Files > music).
+#   <MEDIA>  = the SSD media folder  (/srv/dev-disk-by-uuid-674f8660-.../media)
+#   <SONGS>  = HDD2/Songs            (/srv/dev-disk-by-uuid-92D2676AD2675191/Songs)
+  symphony-hub:
+    image: python:3.12-slim
+    container_name: symphony-hub
+    working_dir: /app
+    command: >
+      sh -c "(command -v ffmpeg >/dev/null ||
+              (apt-get update -qq && apt-get install -y -qq --no-install-recommends ffmpeg libchromaprint-tools >/dev/null)) &&
+             pip install -q --no-cache-dir --root-user-action=ignore -r requirements.txt &&
+             exec uvicorn hub.main:app --host 0.0.0.0 --port 8092 --proxy-headers"
+    environment:
+      HUB_TOKEN: "<long random string>"
+      DATA_DIR: /data
+      MUSIC_DIR: /music
+      SONGDROP_URL: http://songdrop:8091
+      SONGDROP_ARCHIVE: /songdrop-data/archive.txt
+      SONGDROP_MUSIC_ROOT: /music
+      NAVIDROME_URL: http://navidrome:4533
+      NAVIDROME_USER: admin
+      NAVIDROME_PASS: "<navidrome password>"
+      # AI (on demand only). FreeLLMAPI = OpenAI-compatible; key from its dashboard.
+      AI_BASE_URL: http://192.168.0.102:3002/v1
+      AI_API_KEY: "<FreeLLMAPI unified key>"
+      AI_MODELS: gpt-oss-120b,gpt-oss-20b,gemini-flash
+      AI_TIMEOUT: "35"
+      # Optional extra providers tried after FreeLLMAPI, e.g.
+      # AI_FALLBACKS: '[{"name":"Groq","base_url":"https://api.groq.com/openai/v1","api_key":"...","models":["llama-3.3-70b-versatile"]}]'
+      # Optional: LASTFM_API_KEY, ACOUSTID_API_KEY, AUDD_API_TOKEN
+      TZ: Asia/Kolkata
+    volumes:
+      - <MEDIA>/config/symphony-hub:/app
+      - <MEDIA>/config/symphony-hub/data:/data
+      - <MEDIA>/config/songdrop/data:/songdrop-data:ro
+      - <SONGS>:/music              # read-write: tag editing + lyrics
+    ports:
+      - "8092:8092"
+    depends_on:
+      - songdrop
+      - navidrome
+    restart: unless-stopped

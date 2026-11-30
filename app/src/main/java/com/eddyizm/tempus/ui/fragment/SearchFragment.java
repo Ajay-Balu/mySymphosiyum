@@ -42,7 +42,7 @@ import java.util.Collections;
 import java.util.List;
 
 @UnstableApi
-public class SearchFragment extends Fragment implements ClickCallback {
+public class SearchFragment extends Fragment implements ClickCallback, com.eddyizm.tempus.hub.HubRowListener {
     private static final String TAG = "SearchFragment";
 
     private FragmentSearchBinding bind;
@@ -57,6 +57,11 @@ public class SearchFragment extends Fragment implements ClickCallback {
 
     private ListenableFuture<MediaBrowser> mediaBrowserListenableFuture;
 
+    // Symphony Hub: "From YouTube Music" results with download buttons
+    private com.eddyizm.tempus.hub.HubSearchViewModel hubSearchViewModel;
+    private com.eddyizm.tempus.hub.HubCatalogAdapter hubCatalogAdapter;
+    private boolean librarySectionsEmpty = false;
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -66,8 +71,10 @@ public class SearchFragment extends Fragment implements ClickCallback {
         View view = bind.getRoot();
         searchViewModel = new ViewModelProvider(requireActivity()).get(SearchViewModel.class);
         playbackViewModel = new ViewModelProvider(requireActivity()).get(PlaybackViewModel.class);
+        hubSearchViewModel = new ViewModelProvider(this).get(com.eddyizm.tempus.hub.HubSearchViewModel.class);
 
         initSearchResultView();
+        initHubCatalogView();
         initSearchView();
         inputFocus();
 
@@ -275,7 +282,9 @@ public class SearchFragment extends Fragment implements ClickCallback {
                     bind.searchSongSector.setVisibility(View.GONE);
                 }
 
-                if (sectionsThatMatchedTheQuery == 0) {
+                librarySectionsEmpty = sectionsThatMatchedTheQuery == 0;
+                boolean catalogVisible = bind.searchCatalogSector.getVisibility() == View.VISIBLE;
+                if (librarySectionsEmpty && !catalogVisible) {
                     bind.emptyResponseContainer.setVisibility(View.VISIBLE);
                 } else {
                     bind.emptyResponseContainer.setVisibility(View.GONE);
@@ -284,6 +293,62 @@ public class SearchFragment extends Fragment implements ClickCallback {
         });
 
         bind.searchResultLayout.setVisibility(View.VISIBLE);
+        hubSearchViewModel.search(query);
+    }
+
+    // ------------------------------------------------------------------ Symphony Hub
+    private void initHubCatalogView() {
+        hubCatalogAdapter = new com.eddyizm.tempus.hub.HubCatalogAdapter(this);
+        bind.searchCatalogRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
+        bind.searchCatalogRecyclerView.setAdapter(hubCatalogAdapter);
+        bind.searchCatalogDownloadsButton.setOnClickListener(v ->
+                startActivity(new android.content.Intent(requireContext(), com.eddyizm.tempus.hub.HubDownloadsActivity.class)));
+
+        hubSearchViewModel.getState().observe(getViewLifecycleOwner(), state -> {
+            if (bind == null) return;
+            boolean hidden = state instanceof com.eddyizm.tempus.hub.HubSearchViewModel.State.Hidden;
+            bind.searchCatalogSector.setVisibility(hidden ? View.GONE : View.VISIBLE);
+            bind.searchCatalogLoading.setVisibility(state instanceof com.eddyizm.tempus.hub.HubSearchViewModel.State.Loading ? View.VISIBLE : View.GONE);
+            if (state instanceof com.eddyizm.tempus.hub.HubSearchViewModel.State.Results) {
+                List<com.eddyizm.tempus.hub.HubRow> rows = ((com.eddyizm.tempus.hub.HubSearchViewModel.State.Results) state).getRows();
+                hubCatalogAdapter.submitList(rows);
+                bind.searchCatalogMessage.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
+                bind.searchCatalogMessage.setText(R.string.hub_search_empty);
+            } else if (state instanceof com.eddyizm.tempus.hub.HubSearchViewModel.State.Error) {
+                hubCatalogAdapter.submitList(Collections.emptyList());
+                bind.searchCatalogMessage.setVisibility(View.VISIBLE);
+                bind.searchCatalogMessage.setText(getString(R.string.hub_unreachable,
+                        ((com.eddyizm.tempus.hub.HubSearchViewModel.State.Error) state).getMessage()));
+            } else {
+                bind.searchCatalogMessage.setVisibility(View.GONE);
+            }
+            // With catalog results on screen, the "nothing found" placeholder would be misleading
+            boolean catalogShown = !hidden && !(state instanceof com.eddyizm.tempus.hub.HubSearchViewModel.State.Error);
+            bind.emptyResponseContainer.setVisibility(librarySectionsEmpty && !catalogShown ? View.VISIBLE : View.GONE);
+        });
+
+        hubSearchViewModel.getToast().observe(getViewLifecycleOwner(), msg -> {
+            if (msg != null) {
+                android.widget.Toast.makeText(requireContext(), msg, android.widget.Toast.LENGTH_SHORT).show();
+                hubSearchViewModel.toastShown();
+            }
+        });
+    }
+
+    @Override
+    public void onHubRowClick(@NonNull com.eddyizm.tempus.hub.HubRow row) {
+        String id = row.getNdSongId();
+        if (id != null) {
+            com.eddyizm.tempus.hub.HubPlayback.play(getViewLifecycleOwner(), mediaBrowserListenableFuture, id, bind.searchBar.getText().toString());
+            activity.setBottomSheetInPeek(true);
+        } else if ("new".equals(row.getState()) || "failed".equals(row.getState()) || "in_library".equals(row.getState())) {
+            onHubRowAction(row);
+        }
+    }
+
+    @Override
+    public void onHubRowAction(@NonNull com.eddyizm.tempus.hub.HubRow row) {
+        hubSearchViewModel.onAction(row);
     }
 
     private boolean isQueryValid(String query) {
@@ -304,6 +369,7 @@ public class SearchFragment extends Fragment implements ClickCallback {
 
     @Override
     public void onMediaClick(Bundle bundle) {
+        com.eddyizm.tempus.hub.HubPlaySource.next("search", null, bind.searchBar.getText().toString());
         MediaManager.startQueue(mediaBrowserListenableFuture, bundle.getParcelableArrayList(Constants.TRACKS_OBJECT), bundle.getInt(Constants.ITEM_POSITION));
         songHorizontalAdapter.notifyDataSetChanged();
         activity.setBottomSheetInPeek(true);

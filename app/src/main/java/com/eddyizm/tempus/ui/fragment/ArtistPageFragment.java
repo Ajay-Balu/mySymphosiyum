@@ -304,7 +304,7 @@ public class ArtistPageFragment extends Fragment implements ClickCallback {
             @Override
             public void onChanged(List<Child> songs) {
                 if (songs != null && !songs.isEmpty()) {
-                    MediaManager.startQueue(mediaBrowserListenableFuture, songs, 0);
+                    markHubSource(); MediaManager.startQueue(mediaBrowserListenableFuture, songs, 0);
                     activity.setBottomSheetInPeek(true);
                     artistPageViewModel.getArtistShuffleList().removeObserver(this);
                 }
@@ -315,7 +315,7 @@ public class ArtistPageFragment extends Fragment implements ClickCallback {
             @Override
             public void onChanged(List<Child> songs) {
                 if (songs != null && !songs.isEmpty()) {
-                    MediaManager.startQueue(mediaBrowserListenableFuture, songs, 0);
+                    markHubSource(); MediaManager.startQueue(mediaBrowserListenableFuture, songs, 0);
                     activity.setBottomSheetInPeek(true);
                     artistPageViewModel.getArtistInstantMix().removeObserver(this);
                 }
@@ -468,7 +468,7 @@ public class ArtistPageFragment extends Fragment implements ClickCallback {
 
     @Override
     public void onMediaClick(Bundle bundle) {
-        MediaManager.startQueue(mediaBrowserListenableFuture, bundle.getParcelableArrayList(Constants.TRACKS_OBJECT), bundle.getInt(Constants.ITEM_POSITION));
+        markHubSource(); MediaManager.startQueue(mediaBrowserListenableFuture, bundle.getParcelableArrayList(Constants.TRACKS_OBJECT), bundle.getInt(Constants.ITEM_POSITION));
         activity.setBottomSheetInPeek(true);
     }
 
@@ -547,5 +547,12 @@ public class ArtistPageFragment extends Fragment implements ClickCallback {
     private int dpToPx(int dp) {
         return (int) (dp * requireContext().getResources().getDisplayMetrics().density + 0.5f);
     }
-}
 
+    /** Symphony Hub: tag the next queue as played from this artist. */
+    private void markHubSource() {
+        com.eddyizm.tempus.subsonic.models.ArtistID3 artist = artistPageViewModel != null ? artistPageViewModel.getArtist() : null;
+        if (artist != null) {
+            com.eddyizm.tempus.hub.HubPlaySource.next("artist", artist.getId(), artist.getName());
+        }
+    }
+}

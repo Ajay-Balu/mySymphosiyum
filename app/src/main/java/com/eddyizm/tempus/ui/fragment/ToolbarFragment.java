@@ -112,6 +112,8 @@ public class ToolbarFragment extends Fragment {
         } else if (item.getItemId() == R.id.action_settings) {
             activity.navController.navigate(R.id.settingsFragment);
             return true;
+        } else if (com.eddyizm.tempus.hub.HubMenu.onMainMenu(requireActivity(), item.getItemId())) {
+            return true;
         }
 
         return false;

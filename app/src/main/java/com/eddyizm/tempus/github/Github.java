@@ -3,8 +3,8 @@ package com.eddyizm.tempus.github;
 import com.eddyizm.tempus.github.api.release.ReleaseClient;
 
 public class Github {
-    private static final String OWNER = "eddyizm";
-    private static final String REPO = "Tempus";
+    private static final String OWNER = "Ajay-Balu"; // mySymphosiyum: update checks look at your own fork, not upstream Tempus
+    private static final String REPO = "mySymphosiyum";
     private ReleaseClient releaseClient;
 
     public ReleaseClient getReleaseClient() {

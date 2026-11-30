@@ -168,6 +168,17 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
                 return true;
             }
 
+        if (item.getItemId() == R.id.action_hub_similar_album || item.getItemId() == R.id.action_hub_album_history) {
+            AlbumID3 hubAlbum = albumPageViewModel.getAlbum().getValue();
+            if (hubAlbum != null && hubAlbum.getId() != null) {
+                if (item.getItemId() == R.id.action_hub_similar_album) {
+                    com.eddyizm.tempus.hub.HubMenu.similarForAlbum(requireActivity(), hubAlbum.getId(), hubAlbum.getName());
+                } else {
+                    com.eddyizm.tempus.hub.HubMenu.historyFor(requireActivity(), "album", hubAlbum.getId(), hubAlbum.getName());
+                }
+            }
+            return true;
+        }
         if (item.getItemId() == R.id.action_download_album) {
             List<Child> songs = albumPageViewModel.getAlbumSongLiveList().getValue();
             if (songs == null || songs.isEmpty()) {
@@ -270,6 +281,8 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
                     AssetLinkUtil.clearLinkAppearance(bind.albumReleaseYearLabel);
                 }
                 bind.albumSongCountDurationTextview.setText(getString(R.string.album_page_tracks_count_and_duration, album.getSongCount(), album.getDuration() != null ? album.getDuration() / 60 : 0));
+                bind.albumSongCountDurationTextview.setTag(R.id.hub_plays_tag, null);
+                if (album.getId() != null) com.eddyizm.tempus.hub.HubMenu.showSourcePlays(this, "album", album.getId(), bind.albumSongCountDurationTextview);
                 if (album.getGenre() != null && !album.getGenre().isEmpty()) {
                     bind.albumGenresTextview.setText(album.getGenre());
                     bind.albumGenresTextview.setVisibility(View.VISIBLE);
@@ -361,13 +374,13 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
         albumPageViewModel.getAlbumSongLiveList().observe(getViewLifecycleOwner(), songs -> {
             if (bind != null && songs != null && !songs.isEmpty()) {
                 bind.albumPagePlayButton.setOnClickListener(v -> {
-                    MediaManager.startQueue(mediaBrowserListenableFuture, songs, 0);
+                    markHubSource(); MediaManager.startQueue(mediaBrowserListenableFuture, songs, 0);
                     activity.setBottomSheetInPeek(true);
                 });
 
                 bind.albumPageShuffleButton.setOnClickListener(v -> {
                     Collections.shuffle(songs);
-                    MediaManager.startQueue(mediaBrowserListenableFuture, songs, 0);
+                    markHubSource(); MediaManager.startQueue(mediaBrowserListenableFuture, songs, 0);
                     activity.setBottomSheetInPeek(true);
                 });
             }
@@ -444,7 +457,7 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
 
     @Override
     public void onMediaClick(Bundle bundle) {
-        MediaManager.startQueue(mediaBrowserListenableFuture, bundle.getParcelableArrayList(Constants.TRACKS_OBJECT), bundle.getInt(Constants.ITEM_POSITION));
+        markHubSource(); MediaManager.startQueue(mediaBrowserListenableFuture, bundle.getParcelableArrayList(Constants.TRACKS_OBJECT), bundle.getInt(Constants.ITEM_POSITION));
         activity.setBottomSheetInPeek(true);
     }
 
@@ -497,5 +510,13 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
             return null;
         }
         return AssetLinkUtil.buildAssetLink(AssetLinkUtil.TYPE_ARTIST, album.getArtistId());
+    }
+
+    /** Symphony Hub: tag the next queue as played from this album. */
+    private void markHubSource() {
+        com.eddyizm.tempus.subsonic.models.AlbumID3 album = albumPageViewModel != null ? albumPageViewModel.getAlbum().getValue() : null;
+        if (album != null) {
+            com.eddyizm.tempus.hub.HubPlaySource.next("album", album.getId(), album.getName());
+        }
     }
 }

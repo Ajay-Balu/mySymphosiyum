@@ -258,10 +258,23 @@ public class PlayerControllerFragment extends Fragment {
                 if (!com.eddyizm.tempus.lan.LanDevicePicker.isOffered()) {
                     popup.getMenu().removeItem(R.id.action_lan_playback);
                 }
+                popup.getMenu().findItem(R.id.action_hub_radio).setChecked(com.eddyizm.tempus.hub.HubRadio.isEnabled());
 
                 popup.setOnMenuItemClickListener(item -> {
                     if (item.getItemId() == R.id.action_lan_playback) {
                         com.eddyizm.tempus.lan.LanDevicePicker.toggle(requireActivity());
+                        return true;
+                    }
+                    if (item.getItemId() == R.id.action_hub_radio) {
+                        com.eddyizm.tempus.hub.HubMenu.toggleRadio(requireActivity());
+                        return true;
+                    }
+                    if (item.getItemId() == R.id.action_hub_similar_now) {
+                        var nowPlaying = playerBottomSheetViewModel.getLiveMedia().getValue();
+                        if (nowPlaying != null) {
+                            com.eddyizm.tempus.hub.HubResultsActivity.start(requireActivity(),
+                                    com.eddyizm.tempus.hub.HubResultsActivity.MODE_SIMILAR_SONG, nowPlaying.getId(), nowPlaying.getTitle());
+                        }
                         return true;
                     }
                     if (item.getItemId() == R.id.action_open_equalizer) {
@@ -814,7 +827,7 @@ public class PlayerControllerFragment extends Fragment {
         if (active) {
             boolean isEndOfTrack = remote ? remoteState.getTimerEndOfTrack() : SleepTimerManager.getInstance().isEndOfTrack();
             String label = isEndOfTrack
-                    ? getString(R.string.sleep_timer_end_of_track_label)
+                    ? (remote ? getString(R.string.sleep_timer_end_of_track_label) : SleepTimerManager.getInstance().getEndOfTrackLabel(requireContext()))
                     : remote ? remoteState.getTimerRemaining() : SleepTimerManager.getInstance().getRemainingFormatted();
             sleepTimerLabel.setText(label);
             sleepTimerLabel.setVisibility(View.VISIBLE);

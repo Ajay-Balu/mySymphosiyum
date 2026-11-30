@@ -233,6 +233,7 @@ public class SettingsContainerFragment extends PreferenceFragmentCompat {
         actionMiniPlayerHeart();
         actionLanRemote();
         actionSettingsBackup();
+        com.eddyizm.tempus.hub.HubSettings.bind(this);
 
         bindMediaService();
         actionBuiltinEqualizer();
