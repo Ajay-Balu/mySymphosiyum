@@ -51,6 +51,7 @@ class HubRecognizeActivity : AppCompatActivity() {
         ThemeHelper.enableThemeSwitch(this)
         setUpEdgeToEdge()
         super.onCreate(savedInstanceState)
+        HubMotion.screenTransitions(this)
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(MaterialToolbar(this).apply {
             setTitle(R.string.hub_recognize_title)
@@ -173,7 +174,15 @@ class HubRecognizeActivity : AppCompatActivity() {
                 throw e
             } catch (e: Exception) {
                 setSpinning(false)
-                status.text = getString(R.string.hub_recognize_failed, e.message ?: "")
+                if (HubIdentifyQueue.isOffline(e)) {
+                    // Hub unreachable: keep the clip and identify it once the hub is back.
+                    val kept = withContext(Dispatchers.IO) { HubIdentifyQueue.keepForLater(applicationContext, file) }
+                    status.setText(if (kept) R.string.hub_identify_saved_title else R.string.hub_identify_queue_full_title)
+                    detail.text = if (kept) getString(R.string.hub_identify_saved_detail)
+                    else getString(R.string.hub_identify_queue_full, HubIdentifyQueue.MAX_QUEUE)
+                } else {
+                    status.text = getString(R.string.hub_recognize_failed, e.message ?: "")
+                }
             }
             ring.progress = 0
             running = false

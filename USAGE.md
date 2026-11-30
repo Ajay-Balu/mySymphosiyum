@@ -94,11 +94,15 @@ Now playing ⋮ (next to the heart) → **AI radio for this session**. When the 
 
 ### Lyrics and tags
 From any song's menu:
-- **Download lyrics into the file** – fetches lyrics from LRCLIB and writes them into the file (synced lyrics also go to a `.lrc` file next to it), then Navidrome rescans.
+- **Download lyrics into the file** – finds lyrics on LRCLIB and shows them first. **Accept** writes them into the file (synced lyrics also go to a `.lrc` file next to it) and Navidrome rescans; **Reject** discards them.
 - **Edit tags** – title, artist, album, album artist, year, genre and track number, written into the file. **AI suggest** proposes clean tags (it removes site names such as "MassTamilan.com"). Every change is logged on the server.
 
 ### Identify a song
 ⋮ → **Identify a song** records 10 seconds (allow the microphone once). The hub tries Shazam, then AcoustID, then AudD. A song in your library can be played at once; anything else can be downloaded with Song Drop.
+
+**Widget:** long-press the home screen → Widgets → mySymphosiyum → **Identify song**. Tap it to listen for 10 seconds without opening the app; the result arrives as a notification with **Play** (song in your library) or **Download** (Song Drop). Tap the notification for the full result.
+
+If the hub can't be reached (no VPN, server down), the recording is kept and the widget shows how many are waiting. Up to 10 are kept; they are identified one by one, oldest first, as soon as the hub is reachable, each with its own notification. The in-app Identify screen keeps recordings the same way.
 
 ### Library tools
 ⋮ → **Library tools**:
@@ -263,7 +267,7 @@ Tap the artwork to show four buttons over it, and tap again to hide them.
 3. Adds this track again, followed by songs similar to it, right after the current track (Instant Mix). It uses [getSimilarSongs](https://opensubsonic.netlify.app/docs/endpoints/getsimilarsongs/) of the OpenSubsonic API, so which songs you get depends on your server. For example, Navidrome gets 15 similar artists from Last.fm, then 20 top songs from each.
 4. Opens the lyrics.
 
-At the top, **⋮** (top right) opens the song menu for the playing song: play next, add to queue, playlists, go to album or artist, lyrics, tags, history and the AI actions. **ⓘ** next to it shows the track info.
+The playback speed button is removed in mySymphosiyum. At the top, **⋮** (top right) opens the song menu for the playing song: play next, add to queue, playlists, go to album or artist, lyrics, tags, history and the AI actions. **ⓘ** next to it shows the track info.
 
 The icon left of the heart shows where the sound goes: a speaker for the phone speaker, Bluetooth, or headphones (wired or USB). Tap it for the volume panel.
 
@@ -273,6 +277,8 @@ Below the playback controls is a row of three buttons.
 
 - **Sleep timer** stops playback after 5 to 60 minutes, after a number of minutes you type in, or at the end of the current track. The volume fades out before playback pauses. While a timer is set, the time left shows under the button, and tapping it again lets you cancel.
 - **Lyrics** opens the lyrics full screen with a small player bar at the bottom (cover, title, play/pause, next and progress). Tap the bar, or swipe the lyrics sideways, to return.
+
+When a song has no lyrics, the lyrics page shows **Download & sync lyrics**. It looks the song up on LRCLIB and shows what it found; **Accept** saves the lyrics into the song file and they appear straight away (synced lyrics follow the song), **Reject** discards them. Accepted lyrics are kept on the phone until Navidrome's rescan serves them.
 - **Queue** opens the queue.
 
 The format label ("flac", bitrate) above the artwork is hidden in mySymphosiyum; the track info dialog (ⓘ) still shows the format.

@@ -84,6 +84,7 @@ class HubHistoryActivity : AppCompatActivity() {
         ThemeHelper.enableThemeSwitch(this)
         setUpEdgeToEdge()
         super.onCreate(savedInstanceState)
+        HubMotion.screenTransitions(this)
         setContentView(R.layout.activity_hub_history)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById<View>(android.R.id.content)) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -96,6 +97,7 @@ class HubHistoryActivity : AppCompatActivity() {
         findViewById<RecyclerView>(R.id.hub_history_list).apply {
             layoutManager = LinearLayoutManager(this@HubHistoryActivity)
             adapter = this@HubHistoryActivity.adapter
+            HubMotion.animateListOnce(this)
         }
         refresh = findViewById(R.id.hub_history_refresh)
         empty = findViewById(R.id.hub_history_empty)

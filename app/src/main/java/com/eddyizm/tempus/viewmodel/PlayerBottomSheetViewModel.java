@@ -175,6 +175,13 @@ public class PlayerBottomSheetViewModel extends AndroidViewModel {
         LyricsCache cachedLyrics = lyricsRepository.getLyrics(songId);
         if (cachedLyrics != null) {
             onCachedLyricsChanged(cachedLyrics);
+        } else {
+            // Lyrics accepted from the hub show at once, before Navidrome's rescan has them.
+            LyricsList hubLyrics = com.eddyizm.tempus.hub.HubLyricsStore.listFor(songId);
+            if (hubLyrics != null) {
+                lyricsListLiveData.postValue(hubLyrics);
+                lyricsLiveData.postValue(null);
+            }
         }
 
         if (NetworkUtil.isOffline() || media == null) {
@@ -182,7 +189,8 @@ public class PlayerBottomSheetViewModel extends AndroidViewModel {
         }
 
         if (OpenSubsonicExtensionsUtil.isSongLyricsExtensionAvailable()) {
-            openRepository.getLyricsBySongId(media.getId()).observe(owner, lyricsList -> {
+            openRepository.getLyricsBySongId(media.getId()).observe(owner, serverLyricsList -> {
+                LyricsList lyricsList = com.eddyizm.tempus.hub.HubLyricsStore.resolve(media.getId(), serverLyricsList);
                 lyricsListLiveData.postValue(lyricsList);
                 lyricsLiveData.postValue(null);
 
@@ -191,7 +199,8 @@ public class PlayerBottomSheetViewModel extends AndroidViewModel {
                 }
             });
         } else {
-            songRepository.getSongLyrics(media).observe(owner, lyrics -> {
+            songRepository.getSongLyrics(media).observe(owner, serverLyrics -> {
+                String lyrics = com.eddyizm.tempus.hub.HubLyricsStore.resolveText(media.getId(), serverLyrics);
                 lyricsLiveData.postValue(lyrics);
                 lyricsListLiveData.postValue(null);
 
@@ -423,6 +432,16 @@ public class PlayerBottomSheetViewModel extends AndroidViewModel {
 
         saveLyricsToCache(media, lyrics, lyricsList);
         return true;
+    }
+
+    /** Show lyrics just accepted from the hub if that song is the one playing. */
+    public void applyHubLyrics(String songId) {
+        if (songId == null || !songId.equals(currentSongId)) return;
+        LyricsList hubLyrics = com.eddyizm.tempus.hub.HubLyricsStore.listFor(songId);
+        if (hubLyrics == null) return;
+        lyricsCachedLiveData.postValue(false);
+        lyricsListLiveData.postValue(hubLyrics);
+        lyricsLiveData.postValue(null);
     }
 
     public LiveData<Boolean> getLyricsCachedState() {

@@ -57,6 +57,19 @@ class HubResultsActivity : AppCompatActivity() {
         private const val EXTRA_NAME = "name"
         private const val EXTRA_PROMPT = "prompt"
 
+        private const val EXTRA_RESULT = "recognize_result"
+        private const val EXTRA_AUTOPLAY = "autoplay"
+
+        /** Opens a recognition result from a notification (the result travels in the intent). */
+        @JvmStatic
+        fun recognizedIntent(context: Context, rec: RecognizeResult, autoplay: Boolean): Intent =
+            Intent(context, HubResultsActivity::class.java)
+                .putExtra(EXTRA_MODE, MODE_RECOGNIZED)
+                .putExtra(EXTRA_NAME, rec.match?.title)
+                .putExtra(EXTRA_RESULT, com.google.gson.Gson().toJson(rec))
+                .putExtra(EXTRA_AUTOPLAY, autoplay)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
         /** Recognition result handed over from [HubRecognizeActivity]. */
         @Volatile
         var pendingRecognition: RecognizeResult? = null
@@ -80,6 +93,7 @@ class HubResultsActivity : AppCompatActivity() {
     private var result: AiResult? = null
     private var catRows: List<HubRow> = emptyList()
     private var pollJob: Job? = null
+    private var autoplayPending = false
 
     private val listener = object : HubRowListener {
         override fun onHubRowClick(row: HubRow) = handle(row)
@@ -90,6 +104,7 @@ class HubResultsActivity : AppCompatActivity() {
         ThemeHelper.enableThemeSwitch(this)
         setUpEdgeToEdge()
         super.onCreate(savedInstanceState)
+        HubMotion.screenTransitions(this)
         setContentView(R.layout.activity_hub_results)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById<View>(android.R.id.content)) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -114,9 +129,11 @@ class HubResultsActivity : AppCompatActivity() {
         catAdapter = HubCatalogAdapter(listener)
         findViewById<RecyclerView>(R.id.hub_results_lib_list).apply {
             layoutManager = LinearLayoutManager(this@HubResultsActivity); adapter = libAdapter
+            HubMotion.animateListOnce(this)
         }
         findViewById<RecyclerView>(R.id.hub_results_cat_list).apply {
             layoutManager = LinearLayoutManager(this@HubResultsActivity); adapter = catAdapter
+            HubMotion.animateListOnce(this)
         }
         findViewById<MaterialButton>(R.id.hub_results_retry).setOnClickListener { load() }
         findViewById<Chip>(R.id.hub_results_play_all).setOnClickListener { playLibrary(0, queueOnly = false) }
@@ -128,6 +145,10 @@ class HubResultsActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         browser = MediaBrowser.Builder(this, SessionToken(this, ComponentName(this, MediaService::class.java))).buildAsync()
+        if (autoplayPending) {
+            autoplayPending = false
+            playLibrary(0, queueOnly = false)
+        }
     }
 
     override fun onStop() {
@@ -147,7 +168,10 @@ class HubResultsActivity : AppCompatActivity() {
 
     private fun load() {
         if (mode == MODE_RECOGNIZED) {
-            val rec = pendingRecognition ?: return finish()
+            val rec = intent.getStringExtra(EXTRA_RESULT)
+                ?.let { runCatching { com.google.gson.Gson().fromJson(it, RecognizeResult::class.java) }.getOrNull() }
+                ?: pendingRecognition ?: return finish()
+            autoplayPending = intent.getBooleanExtra(EXTRA_AUTOPLAY, false) && rec.library.isNotEmpty()
             show(AiResult(library = rec.library, catalog = rec.catalog, source = rec.engine), rec)
             return
         }
@@ -193,6 +217,7 @@ class HubResultsActivity : AppCompatActivity() {
         findViewById<View>(R.id.hub_results_scroll).visibility = View.VISIBLE
 
         val title = findViewById<TextView>(R.id.hub_results_title)
+        HubMotion.fadeIn(title)
         val subtitle = findViewById<TextView>(R.id.hub_results_subtitle)
         val cover = findViewById<ImageView>(R.id.hub_results_cover)
         if (rec?.match != null) {

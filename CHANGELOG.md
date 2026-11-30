@@ -5,6 +5,11 @@
 Fork of Tempus v4.32.0. Entries below the "Tempus" heading are upstream history.
 
 ### Unreleased (2026-11-30)
+* Lyrics page: **Download & sync lyrics** button when a song has none; found lyrics are shown first and only written into the file when you tap **Accept** (Reject discards them). Song menu lyrics use the same preview
+* Accepted lyrics show at once and are kept on the phone until Navidrome's rescan serves them (or 14 days)
+* **Identify song** home-screen widget: records 10 s without opening the app, result as a notification with Play or Download; if the hub can't be reached, up to 10 recordings are kept and identified one by one once it is back (also for the in-app Identify screen)
+* Animations: lyrics fade in over the player with the mini bar sliding up (and back), buttons spring when pressed, hub screens slide in, list rows rise in one by one, pages ease in
+* Removed the playback speed button from now playing
 * Now playing: removed the file format/bitrate chip; ⋮ at the top right opens the song menu (the player folds away when you go to an album or artist from it)
 * Now playing: output device icon next to the heart (phone speaker, Bluetooth or headphones); tap for the volume panel
 * Now playing: swipe up anywhere to open the queue

@@ -40,6 +40,7 @@ class HubToolsActivity : AppCompatActivity() {
         ThemeHelper.enableThemeSwitch(this)
         setUpEdgeToEdge()
         super.onCreate(savedInstanceState)
+        HubMotion.screenTransitions(this)
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val toolbar = MaterialToolbar(this).apply {
             setTitle(R.string.hub_tools_title)

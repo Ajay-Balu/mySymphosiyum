@@ -246,6 +246,7 @@ public class MainActivity extends BaseActivity {
                 .getSupportFragmentManager()
                 .findFragmentById(R.id.nav_host_fragment);
         navController = Objects.requireNonNull(navHostFragment).getNavController();
+        com.eddyizm.tempus.hub.HubMotion.pageTransitions(navController, findViewById(R.id.nav_host_fragment));
         /*
         navController is currently global since some legacy code still invokes it directly
         the MainActivity methods that use it must be converted to NavigationHelper methods

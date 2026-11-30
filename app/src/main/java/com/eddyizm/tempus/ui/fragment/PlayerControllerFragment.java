@@ -174,7 +174,7 @@ public class PlayerControllerFragment extends Fragment {
                 bind.getRoot(),
                 () -> bind != null ? bind.nowPlayingMediaControllerView.getPlayer() : null,
                 () -> playerBottomSheetViewModel.getLiveMedia().getValue(),
-                () -> playerMediaCoverViewPager.setCurrentItem(0, true));
+                () -> playerMediaCoverViewPager.setCurrentItem(0, false));
 
         // Swipe up anywhere on now playing opens the queue (not while lyrics fill the screen).
         bind.getRoot().setSwipeAllowed(() -> nowPlayingExtras == null || !nowPlayingExtras.isLyricsFullScreen());
@@ -212,7 +212,7 @@ public class PlayerControllerFragment extends Fragment {
             bind.nowPlayingMediaControllerView.setShowFastForwardButton(false);
             bind.nowPlayingMediaControllerView.setShowPreviousButton(true);
             bind.nowPlayingMediaControllerView.setShowNextButton(true);
-            playbackSpeedButton.setVisibility(View.VISIBLE);
+            playbackSpeedButton.setVisibility(View.GONE); // mySymphosiyum: no speed control
             skipSilenceToggleButton.setVisibility(View.GONE);
             buttonFavorite.setVisibility(View.VISIBLE);
             var displayedSong = playerBottomSheetViewModel.getLiveMedia().getValue();
@@ -327,10 +327,11 @@ public class PlayerControllerFragment extends Fragment {
         });
         playerOpenLyricsButton.setOnClickListener(view -> {
             int currentItem = playerMediaCoverViewPager.getCurrentItem();
+            // No sideways slide: the lyrics fade in over the player instead (NowPlayingExtras).
             if (currentItem == 0) {
-                playerMediaCoverViewPager.setCurrentItem(1, true);
+                playerMediaCoverViewPager.setCurrentItem(1, false);
             } else if (currentItem == 1) {
-                playerMediaCoverViewPager.setCurrentItem(0, true);
+                playerMediaCoverViewPager.setCurrentItem(0, false);
             }
         });
     }
@@ -746,7 +747,7 @@ public class PlayerControllerFragment extends Fragment {
                     bind.nowPlayingMediaControllerView.setShowNextButton(false);
                     bind.nowPlayingMediaControllerView.setShowFastForwardButton(true);
                     bind.nowPlayingMediaControllerView.setRepeatToggleModes(RepeatModeUtil.REPEAT_TOGGLE_MODE_NONE);
-                    bind.getRoot().findViewById(R.id.player_playback_speed_button).setVisibility(View.VISIBLE);
+                    bind.getRoot().findViewById(R.id.player_playback_speed_button).setVisibility(View.GONE);
                     bind.getRoot().findViewById(R.id.player_skip_silence_toggle_button).setVisibility(View.VISIBLE);
                     bind.getRoot().findViewById(R.id.button_favorite).setVisibility(View.GONE);
                     setPlaybackParameters(mediaBrowser);
@@ -772,7 +773,7 @@ public class PlayerControllerFragment extends Fragment {
                     bind.nowPlayingMediaControllerView.setShowFastForwardButton(false);
                     bind.nowPlayingMediaControllerView.setRepeatToggleModes(
                             RepeatModeUtil.REPEAT_TOGGLE_MODE_ALL | RepeatModeUtil.REPEAT_TOGGLE_MODE_ONE);
-                    bind.getRoot().findViewById(R.id.player_playback_speed_button).setVisibility(View.VISIBLE);
+                    bind.getRoot().findViewById(R.id.player_playback_speed_button).setVisibility(View.GONE);
                     bind.getRoot().findViewById(R.id.player_skip_silence_toggle_button).setVisibility(View.GONE);
                     bind.getRoot().findViewById(R.id.button_favorite).setVisibility(View.VISIBLE);
                     setPlaybackParameters(mediaBrowser);
@@ -1053,7 +1054,7 @@ public class PlayerControllerFragment extends Fragment {
     }
 
     public void goToLyricsPage() {
-        playerMediaCoverViewPager.setCurrentItem(1, true);
+        playerMediaCoverViewPager.setCurrentItem(1, false);
     }
 
     public boolean isLyricsPage() {

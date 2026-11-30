@@ -43,6 +43,7 @@ class HubDownloadsActivity : AppCompatActivity(), HubRowListener {
         ThemeHelper.enableThemeSwitch(this)
         setUpEdgeToEdge()
         super.onCreate(savedInstanceState)
+        HubMotion.screenTransitions(this)
         setContentView(R.layout.activity_hub_downloads)
         findViewById<MaterialToolbar>(R.id.hub_downloads_toolbar).setNavigationOnClickListener { finish() }
         ViewCompat.setOnApplyWindowInsetsListener(findViewById<View>(android.R.id.content)) { view, insets ->
@@ -54,6 +55,7 @@ class HubDownloadsActivity : AppCompatActivity(), HubRowListener {
         findViewById<RecyclerView>(R.id.hub_downloads_list).apply {
             layoutManager = LinearLayoutManager(this@HubDownloadsActivity)
             adapter = this@HubDownloadsActivity.adapter
+            HubMotion.animateListOnce(this)
         }
         empty = findViewById(R.id.hub_downloads_empty)
         refresh = findViewById(R.id.hub_downloads_refresh)

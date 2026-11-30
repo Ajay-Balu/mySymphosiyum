@@ -120,6 +120,13 @@ public class PlayerLyricsFragment extends Fragment {
             playerBottomSheetViewModel.changeSyncLyricsState();
         });
 
+        bind.hubFindLyricsButton.setOnClickListener(view -> {
+            com.eddyizm.tempus.subsonic.models.Child song = playerBottomSheetViewModel.getLiveMedia().getValue();
+            if (song != null && getActivity() != null) {
+                com.eddyizm.tempus.hub.HubLyricsFlow.findAndPreview(requireActivity(), song.getId(), song.getTitle());
+            }
+        });
+
         bind.downloadLyricsButton.setOnClickListener(view -> {
             boolean saved = playerBottomSheetViewModel.downloadCurrentLyrics();
             if (getContext() != null) {
@@ -170,6 +177,8 @@ public class PlayerLyricsFragment extends Fragment {
             updatePanelContent();
         });
 
+        playerBottomSheetViewModel.getLiveMedia().observe(getViewLifecycleOwner(), media -> updatePanelContent());
+
         playerBottomSheetViewModel.getLiveDescription().observe(getViewLifecycleOwner(), description -> {
             currentDescription = description;
             updatePanelContent();
@@ -195,8 +204,22 @@ public class PlayerLyricsFragment extends Fragment {
         if (bind == null) {
             return;
         }
+        boolean wasEmpty = bind.nowPlayingSongLyricsTextView.getVisibility() != View.VISIBLE;
+        boolean buttonWasHidden = bind.hubFindLyricsButton.getVisibility() != View.VISIBLE;
+        updatePanelContentInner();
+        // Lyrics (or the find button) ease in instead of popping up.
+        if (wasEmpty && bind.nowPlayingSongLyricsTextView.getVisibility() == View.VISIBLE) {
+            com.eddyizm.tempus.hub.HubMotion.fadeIn(bind.nowPlayingSongLyricsTextView);
+        }
+        if (buttonWasHidden && bind.hubFindLyricsButton.getVisibility() == View.VISIBLE) {
+            com.eddyizm.tempus.hub.HubMotion.fadeIn(bind.hubFindLyricsButton);
+        }
+    }
+
+    private void updatePanelContentInner() {
 
         bind.nowPlayingSongLyricsSrollView.smoothScrollTo(0, 0);
+        bind.hubFindLyricsButton.setVisibility(View.GONE);
 
         if (hasStructuredLyrics(currentLyricsList)) {
             setSyncLyrics(currentLyricsList);
@@ -226,10 +249,19 @@ public class PlayerLyricsFragment extends Fragment {
             bind.nowPlayingSongLyricsTextView.setVisibility(View.GONE);
             bind.emptyDescriptionImageView.setVisibility(View.VISIBLE);
             bind.titleEmptyDescriptionLabel.setVisibility(View.VISIBLE);
+            bind.hubFindLyricsButton.setVisibility(canFindLyrics() ? View.VISIBLE : View.GONE);
             bind.syncLyricsTapButton.setVisibility(View.GONE);
             bind.downloadLyricsButton.setVisibility(View.GONE);
             bind.downloadLyricsButton.setEnabled(false);
         }
+    }
+
+    private boolean canFindLyrics() {
+        com.eddyizm.tempus.subsonic.models.Child song = playerBottomSheetViewModel.getLiveMedia().getValue();
+        return song != null
+                && com.eddyizm.tempus.hub.HubConfig.isConfigured()
+                && !com.eddyizm.tempus.util.Constants.MEDIA_TYPE_RADIO.equals(song.getType())
+                && !com.eddyizm.tempus.util.Constants.MEDIA_TYPE_PODCAST.equals(song.getType());
     }
 
     private boolean hasText(String value) {

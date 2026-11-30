@@ -66,6 +66,14 @@ class NowPlayingExtras(
     val isLyricsFullScreen: Boolean get() = lyricsMode
 
     init {
+        HubMotion.pressable(
+            root.findViewById(androidx.media3.ui.R.id.exo_play_pause), root.findViewById(R.id.exo_prev),
+            root.findViewById(R.id.exo_next), root.findViewById(R.id.exo_shuffle), root.findViewById(R.id.exo_repeat_toggle),
+            root.findViewById(R.id.button_favorite), root.findViewById(R.id.player_open_lyrics_button),
+            root.findViewById(R.id.player_open_queue_button), root.findViewById(R.id.player_sleep_timer_button),
+            root.findViewById(R.id.player_overflow_button), root.findViewById(R.id.player_info_track),
+            songMenuButton, deviceButton, miniPlay, miniNext,
+        )
         songMenuButton?.setOnClickListener { openSongMenu() }
         deviceButton?.setOnClickListener {
             audio?.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_SAME, AudioManager.FLAG_SHOW_UI)
@@ -220,7 +228,13 @@ class NowPlayingExtras(
             p.isClickable = true
             p.translationZ = z
             bar.translationZ = z
+            bar.animate().cancel()
             bar.visibility = View.VISIBLE
+            // Lyrics fade up over the controls while the mini player slides in from the bottom.
+            p.alpha = 0f; p.scaleX = 0.97f; p.scaleY = 0.97f
+            p.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(320).setInterpolator(HubMotion.EMPHASIZED).start()
+            bar.alpha = 0f; bar.translationY = 72 * ctx.resources.displayMetrics.density
+            bar.animate().alpha(1f).translationY(0f).setStartDelay(60).setDuration(340).setInterpolator(HubMotion.EMPHASIZED).start()
             miniCoverId = null
             miniPlaying = null
             updateMini()
@@ -232,8 +246,17 @@ class NowPlayingExtras(
             p.background = savedPagerBackground
             p.isClickable = false
             p.translationZ = 0f
-            bar.translationZ = 0f
-            bar.visibility = View.GONE
+            // Cover eases back in; the mini player drops away.
+            p.alpha = 0f; p.scaleX = 0.97f; p.scaleY = 0.97f
+            p.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(300).setInterpolator(HubMotion.EMPHASIZED).start()
+            bar.animate().cancel()
+            bar.animate().alpha(0f).translationY(72 * ctx.resources.displayMetrics.density).setStartDelay(0)
+                .setDuration(200).withEndAction {
+                    bar.visibility = View.GONE
+                    bar.translationZ = 0f
+                    bar.translationY = 0f
+                    bar.alpha = 1f
+                }.start()
             handler.removeCallbacks(tick)
         }
     }

@@ -23,7 +23,7 @@ companion service, **Symphony Hub**, that adds a song database, listening histor
 ### Find and download
 - **Search the world, not just your library** – Search shows your Navidrome songs plus a "From YouTube Music" section. Tap the download icon and the song is fetched through Song Drop, Navidrome rescans, and you get a notification when it is ready to play.
 - **Downloads screen** – Song Drop jobs with status (queued, downloading, scanning, available, failed) and retry.
-- **Identify a song** – Record 10 seconds; the hub tries Shazam, then AcoustID, then AudD. Matches already in your library play straight away; others can be downloaded.
+- **Identify a song** – Record 10 seconds (in the app or from the home-screen widget); the hub tries Shazam, then AcoustID, then AudD. Results come as a notification with Play or Download. Offline, up to 10 recordings wait and are identified once the hub is reachable.
 
 ### AI, only when you ask
 Works with any OpenAI-compatible API (first provider: FreeLLMAPI) with fallback models and providers. If the hub is unreachable the app can call an AI provider directly.
@@ -39,7 +39,7 @@ Works with any OpenAI-compatible API (first provider: FreeLLMAPI) with fallback 
 - History screen: songs, playlists & albums, top lists. Play counts on playlist and album headers and in the song menu.
 
 ### Lyrics and metadata
-- Download lyrics from LRCLIB and write them into the file (synced lyrics also as a `.lrc` file).
+- Download lyrics from LRCLIB (also from the empty lyrics page), preview them, and only write them into the file when you accept (synced lyrics also as a `.lrc` file).
 - Edit tags (title, artist, album, album artist, year, genre, track number) – written into the file, journaled on the server, then Navidrome rescans.
 - Duplicate finder.
 

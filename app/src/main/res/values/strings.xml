@@ -1103,4 +1103,35 @@
     <string name="hub_next">Next song</string>
     <string name="hub_menu_cast">Cast</string>
     <string name="hub_nothing_playing">Nothing is playing</string>
+    <string name="hub_lyrics_find_button">Download &amp; sync lyrics</string>
+    <string name="hub_lyrics_found_synced">Synced lyrics found</string>
+    <string name="hub_lyrics_found_plain">Lyrics found (not synced)</string>
+    <string name="hub_lyrics_found_detail">Matched “%1$s” on LRCLIB. Accept to save them into the song file.</string>
+    <string name="hub_lyrics_accept">Accept</string>
+    <string name="hub_lyrics_reject">Reject</string>
+    <string name="hub_lyrics_rejected">Lyrics discarded</string>
+    <string name="hub_lyrics_saving">Saving lyrics into the file…</string>
+    <string name="hub_lyrics_none">No lyrics found for this song</string>
+    <string name="hub_identify_widget_label">Identify song</string>
+    <string name="hub_identify_widget_hint">Tap to listen</string>
+    <string name="hub_identify_widget_description">Identify the song playing around you without opening the app</string>
+    <string name="hub_identify_channel">Song identification</string>
+    <string name="hub_identify_listening">Listening…</string>
+    <string name="hub_identify_listening_detail">Recording 10 seconds to identify the song</string>
+    <string name="hub_identify_in_library">In your library · tap to see it</string>
+    <string name="hub_identify_not_in_library">Not in your library · download it with Song Drop</string>
+    <string name="hub_identify_no_match_title">Couldn\'t identify the song</string>
+    <string name="hub_identify_failed_title">Song identification failed</string>
+    <string name="hub_identify_need_app">Open mySymphosiyum once to allow the microphone, then use the widget again.</string>
+    <string name="hub_identify_saved_title">Saved for later</string>
+    <string name="hub_identify_saved_detail">The hub is not reachable. The recording will be identified when it is.</string>
+    <string name="hub_identify_queue_full_title">Recording not saved</string>
+    <string name="hub_identify_queue_full">%1$d recordings are already waiting for the hub.</string>
+    <plurals name="hub_identify_waiting">
+        <item quantity="one">%d recording waiting for the hub</item>
+        <item quantity="other">%d recordings waiting for the hub</item>
+    </plurals>
+    <string name="hub_play">Play</string>
+    <string name="hub_download">Download</string>
+    <string name="hub_download_started">Downloading %1$s</string>
 </resources>

@@ -24,9 +24,9 @@ import kotlinx.coroutines.withContext
 /** Per-song hub actions: fetch + embed lyrics, edit tags (with AI suggestions). */
 object HubSongTools {
 
-    private fun dp(c: Context, v: Int) = (v * c.resources.displayMetrics.density).toInt()
+    internal fun dp(c: Context, v: Int) = (v * c.resources.displayMetrics.density).toInt()
 
-    private fun progressDialog(activity: FragmentActivity, message: Int): AlertDialog {
+    internal fun progressDialog(activity: FragmentActivity, message: Int): AlertDialog {
         val row = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(dp(activity, 24), dp(activity, 20), dp(activity, 24), dp(activity, 8))
@@ -39,34 +39,8 @@ object HubSongTools {
     // ------------------------------------------------------------ lyrics
     @JvmStatic
     fun fetchLyrics(activity: FragmentActivity, songId: String, title: String?) {
-        val wait = progressDialog(activity, R.string.hub_lyrics_searching)
-        activity.lifecycleScope.launch {
-            try {
-                val r = withContext(Dispatchers.IO) { HubApi.lyricsBlocking(songId, save = true) }
-                // Drop Tempus' cached copy so the player asks Navidrome again after its rescan
-                withContext(Dispatchers.IO) { runCatching { LyricsRepository().delete(songId) } }
-                wait.dismiss()
-                val text = r.lyrics.orEmpty().lines().joinToString("\n") { it.replace(Regex("^\\[[0-9:.]+]\\s*"), "") }
-                val scroll = ScrollView(activity).apply {
-                    addView(TextView(activity).apply {
-                        this.text = text
-                        setPadding(dp(activity, 24), dp(activity, 8), dp(activity, 24), dp(activity, 8))
-                        setTextIsSelectable(true)
-                    })
-                }
-                MaterialAlertDialogBuilder(activity)
-                    .setTitle(activity.getString(if (r.synced) R.string.hub_lyrics_saved_synced else R.string.hub_lyrics_saved_plain))
-                    .setMessage(activity.getString(R.string.hub_lyrics_saved_detail, r.matched ?: title ?: ""))
-                    .setView(scroll)
-                    .setPositiveButton(android.R.string.ok, null)
-                    .show()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                wait.dismiss()
-                Toast.makeText(activity, e.message ?: activity.getString(R.string.hub_error), Toast.LENGTH_LONG).show()
-            }
-        }
+        // Preview first; nothing is written into the file until the lyrics are accepted.
+        HubLyricsFlow.findAndPreview(activity, songId, title)
     }
 
     // ------------------------------------------------------------ tag editor
