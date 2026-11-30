@@ -29,12 +29,27 @@
             android:layout_width="wrap_content"
             android:layout_height="@dimen/_50sdp"
             android:padding="@dimen/_16sdp"
-            android:layout_marginEnd="@dimen/_8sdp"
+            android:layout_marginEnd="0dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/player_song_menu_button"
             app:layout_constraintTop_toTopOf="@id/player_media_quality_sector_center"
             app:layout_constraintBottom_toBottomOf="@id/player_media_quality_sector_center"
             app:srcCompat="@drawable/ic_info_stream"
+            app:tint="?attr/colorOnPrimaryContainer" />
+
+        <ImageButton
+            android:id="@+id/player_song_menu_button"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/_50sdp"
+            android:padding="@dimen/_15sdp"
+            android:layout_marginEnd="@dimen/_4sdp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/hub_song_menu"
+            android:scaleType="fitCenter"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/player_media_quality_sector_center"
+            app:layout_constraintBottom_toBottomOf="@id/player_media_quality_sector_center"
+            app:srcCompat="@drawable/ic_more_vert"
             app:tint="?attr/colorOnPrimaryContainer" />
 
         <Button
@@ -57,6 +72,7 @@
             android:id="@+id/player_media_quality_sector_center"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:visibility="invisible"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">

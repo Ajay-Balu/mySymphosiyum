@@ -509,10 +509,13 @@ object MediaBrowserTree {
 
         // First level
 		// add functions selected by user for the 4 tabs
+        // mySymphosiyum is music only: podcasts and internet radio never show up in Android Auto.
+        val hiddenFunctions = setOf(ConstantsAA.PODCAST_ID, ConstantsAA.RADIO_ID)
+
         tabIndex
             .filter { it != -1 }
             .forEach { index ->
-                allFunctions.getOrNull(index)?.let { function ->
+                allFunctions.getOrNull(index)?.takeIf { it !in hiddenFunctions }?.let { function ->
                     if (selectedIds.add(function)) {
                         root.addChild(function)
                     }
@@ -530,7 +533,7 @@ object MediaBrowserTree {
 
 		// add all functions not previously added
         allFunctions
-            .filter { it !in selectedIds }
+            .filter { it !in selectedIds && it !in hiddenFunctions }
             .forEach { function ->
                 when (function) {
                     ConstantsAA.MADE_FOR_YOU_ID -> {

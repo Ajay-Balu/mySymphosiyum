@@ -14,6 +14,11 @@
         app:showAsAction="always" />
 
     <item
+        android:id="@+id/action_hub_cast"
+        android:title="@string/hub_menu_cast"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/action_hub_ask_ai"
         android:title="@string/hub_menu_ask_ai"
         app:showAsAction="never" />
@@ -38,5 +43,5 @@
         android:id="@+id/action_settings"
         android:icon="@drawable/ic_settings"
         android:title="@string/menu_settings_button"
-        app:showAsAction="always" />
+        app:showAsAction="never" />
 </menu>

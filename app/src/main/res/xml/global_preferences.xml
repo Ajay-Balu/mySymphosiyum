@@ -172,17 +172,7 @@
             android:summary="@string/settings_item_rating_summary"
             android:key="rating_per_item" />
 
-        <SwitchPreference
-            android:title="@string/settings_podcast"
-            android:defaultValue="true"
-            android:summary="@string/settings_podcast_summary"
-            android:key="podcast_section_visibility" />
 
-        <SwitchPreference
-            android:title="@string/settings_radio"
-            android:defaultValue="true"
-            android:summary="@string/settings_radio_summary"
-            android:key="radio_section_visibility" />
 
         <SwitchPreference
             android:title="@string/settings_auto_download_lyrics"
@@ -669,15 +659,7 @@
             android:defaultValue="false"
             android:key="androidauto_playlist_view" />
 
-        <SwitchPreference
-            android:title="@string/settings_androidauto_radio_view"
-            android:defaultValue="false"
-            android:key="androidauto_radio_view" />
 
-        <SwitchPreference
-            android:title="@string/settings_androidauto_podcast_view"
-            android:defaultValue="false"
-            android:key="androidauto_podcast_view" />
 
         <SwitchPreference
             android:title="@string/settings_androidauto_shuffle_genre_songs"

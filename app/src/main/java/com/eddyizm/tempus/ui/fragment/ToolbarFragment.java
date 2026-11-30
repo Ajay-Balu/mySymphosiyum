@@ -47,6 +47,7 @@ public class ToolbarFragment extends Fragment {
     private final List<MusicFolder> musicFolders = new ArrayList<>();
 
     private String serverName;
+    private Menu optionsMenu;
 
     public ToolbarFragment() {
         // Required empty public constructor
@@ -64,11 +65,15 @@ public class ToolbarFragment extends Fragment {
         inflater.inflate(R.menu.main_page_menu, menu);
         Flavors.setUpRouteButton(requireContext(), menu);
         // Read on every build. Settings replaces the host screen, whose setSupportActionBar on return rebuilds this menu.
+        boolean castAvailable = true;
         if (Preferences.isUpnpEnabled()) {
             UpnpRouteSetup.pointAtUpnpRenderers(menu);
         } else if (Flavors.routeButtonIsOnlyForUpnp(requireContext())) {
-            menu.findItem(R.id.media_route_menu_item).setVisible(false);
+            castAvailable = false;
         }
+        // Cast sits in the ⋮ menu; the hidden route item keeps the route selector.
+        com.eddyizm.tempus.hub.HubCast.moveToOverflow(menu, castAvailable);
+        optionsMenu = menu;
     }
 
     @Override
@@ -108,6 +113,9 @@ public class ToolbarFragment extends Fragment {
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == R.id.action_search) {
             activity.navController.navigate(R.id.searchFragment);
+            return true;
+        } else if (item.getItemId() == R.id.action_hub_cast) {
+            com.eddyizm.tempus.hub.HubCast.show(requireActivity(), optionsMenu);
             return true;
         } else if (item.getItemId() == R.id.action_settings) {
             activity.navController.navigate(R.id.settingsFragment);

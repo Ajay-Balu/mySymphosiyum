@@ -86,6 +86,7 @@ public class PlayerControllerFragment extends Fragment {
 
     private InnerFragmentPlayerControllerBinding bind;
     private com.eddyizm.tempus.lan.LanPlayerAdapter remotePlayer;
+    private com.eddyizm.tempus.hub.NowPlayingExtras nowPlayingExtras;
     private final android.content.SharedPreferences.OnSharedPreferenceChangeListener lanSwitchListener = (prefs, key) -> {
         if (Preferences.LAN_REMOTE_ENABLED.equals(key)) updateRemoteToggleVisibility();
     };
@@ -140,6 +141,7 @@ public class PlayerControllerFragment extends Fragment {
         bind.playerRemoteToggle.setOnClickListener(v -> com.eddyizm.tempus.lan.LanDevicePicker.toggle(requireActivity()));
         initOverflowButton();
         initQuickActionView();
+        initNowPlayingExtras();
         initCoverLyricsSlideView();
         initMediaListenable();
         initMediaLabelButton();
@@ -156,12 +158,32 @@ public class PlayerControllerFragment extends Fragment {
         super.onStart();
         initializeBrowser();
         bindMediaController();
+        if (nowPlayingExtras != null) nowPlayingExtras.start();
     }
 
     @Override
     public void onStop() {
+        if (nowPlayingExtras != null) nowPlayingExtras.stop();
         releaseBrowser();
         super.onStop();
+    }
+
+    private void initNowPlayingExtras() {
+        nowPlayingExtras = new com.eddyizm.tempus.hub.NowPlayingExtras(
+                this,
+                bind.getRoot(),
+                () -> bind != null ? bind.nowPlayingMediaControllerView.getPlayer() : null,
+                () -> playerBottomSheetViewModel.getLiveMedia().getValue(),
+                () -> playerMediaCoverViewPager.setCurrentItem(0, true));
+
+        // Swipe up anywhere on now playing opens the queue (not while lyrics fill the screen).
+        bind.getRoot().setSwipeAllowed(() -> nowPlayingExtras == null || !nowPlayingExtras.isLyricsFullScreen());
+        bind.getRoot().setOnSwipeUp(() -> {
+            if (getActivity() == null) return;
+            PlayerBottomSheetFragment sheet = (PlayerBottomSheetFragment) requireActivity()
+                    .getSupportFragmentManager().findFragmentByTag("PlayerBottomSheet");
+            if (sheet != null) sheet.goToQueuePage();
+        });
     }
 
     @Override
@@ -866,6 +888,7 @@ public class PlayerControllerFragment extends Fragment {
                 } else if (position == 1) {
                     activity.setBottomSheetDraggableState(false);
                 }
+                if (nowPlayingExtras != null) nowPlayingExtras.onLyricsPage(position == 1);
                 if (position == 0) {
                     playerMediaCoverViewPager.setUserInputEnabled(false);
                     updateLyricsButtonTint(false);

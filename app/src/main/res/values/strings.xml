@@ -1095,4 +1095,12 @@
     <string name="hub_ai_key_missing">Not set (optional)</string>
     <string name="hub_ai_model_title">AI fallback: model</string>
     <string name="hub_ai_model_summary">Default: auto</string>
+    <string name="hub_song_menu">Song menu</string>
+    <string name="hub_output_phone_speaker">Playing on phone speaker. Tap for volume</string>
+    <string name="hub_output_bluetooth">Playing on Bluetooth (%1$s). Tap for volume</string>
+    <string name="hub_output_headphones">Playing on headphones (%1$s). Tap for volume</string>
+    <string name="hub_play_pause">Play or pause</string>
+    <string name="hub_next">Next song</string>
+    <string name="hub_menu_cast">Cast</string>
+    <string name="hub_nothing_playing">Nothing is playing</string>
 </resources>
