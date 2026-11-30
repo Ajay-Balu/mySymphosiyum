@@ -25,3 +25,8 @@ app/degoogled/
 app/play/
 .agents/
 .kotlin
+# Symphony Hub (Python)
+__pycache__/
+*.pyc
+.pytest_cache/
+server/symphony-hub/data/

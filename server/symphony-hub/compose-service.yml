@@ -23,8 +23,8 @@
       # AI (on demand only). FreeLLMAPI = OpenAI-compatible; key from its dashboard.
       AI_BASE_URL: http://192.168.0.102:3002/v1
       AI_API_KEY: "<FreeLLMAPI unified key>"
-      AI_MODELS: gpt-oss-120b,gpt-oss-20b,gemini-flash
-      AI_TIMEOUT: "35"
+      AI_MODELS: gpt-oss-120b,gpt-oss-20b,qwen3.8-27b,auto
+      AI_TIMEOUT: "30"
       # Optional extra providers tried after FreeLLMAPI, e.g.
       # AI_FALLBACKS: '[{"name":"Groq","base_url":"https://api.groq.com/openai/v1","api_key":"...","models":["llama-3.3-70b-versatile"]}]'
       # Optional: LASTFM_API_KEY, ACOUSTID_API_KEY, AUDD_API_TOKEN

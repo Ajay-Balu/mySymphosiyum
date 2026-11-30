@@ -1,66 +1,41 @@
-# Privacy Policy for Tempus
+# Privacy Policy for mySymphosiyum
 
-**Last updated:** 2026-10-15
+**Last updated:** 2026-11-30
 
-**Tempus** is a free and open-source software (FOSS) application distributed via [Google Play Store / F-Droid / GitHub]. This Privacy Policy clarifies our data handling practices and how platform-level services (like the Google Play Store) interact with your device.
+mySymphosiyum is a personal, open-source (GPL-3.0) fork of [Tempus](https://github.com/eddyizm/tempus). It is not published on any app store and has no developer-run servers. Everything it talks to is either your own server or a service you configure.
 
----
+## 1. Summary
+* **No analytics, ads or tracking SDKs** in the app.
+* **Your data stays on your servers:** Navidrome holds your library; Symphony Hub (your own service) holds listening history, play counts, download records and the tag-change log in a local SQLite database.
+* **Some features call outside services**, listed below. They only run when you use that feature, and AI features only run when you tap them.
 
-## 1. Summary (TL;DR)
-* **Zero App Data Collection:** Tempus does not collect, track, store, or share any personal data.
-* **No Ads, Analytics, or Tracking SDKs:** There are no third-party trackers, ad networks, or analytics libraries built into the app binary.
-* **Local-Only Processing:** All user input, files, and settings stay strictly on your local device.
-* **Open Source:** You can inspect and verify the app's source code at [Link to Source Code Repository].
+## 2. What the app handles
 
----
+| Data | Where it goes | Why |
+|---|---|---|
+| Navidrome login | Your Navidrome server | Browse and stream |
+| Plays, skips, play sessions | Your Symphony Hub | History and play counts (turn off with **Send listening history**) |
+| Hub token, AI fallback key | Stored on the phone | Talk to your hub / AI provider |
+| 10 seconds of microphone audio | Your Symphony Hub, then recognition services | **Identify a song** only; the clip is not kept |
 
-## 2. Information Handled by the App
+**Permissions:** Microphone (Identify a song only), Notifications (download alerts), Network, and the media/foreground-service permissions Tempus already uses for playback.
 
-### Personal Data & Identifiers
-Tempus **does not request, access, or record** personal details such as your name, email, location, contacts, or hardware IDs.
+## 3. Outside services used by Symphony Hub
+These receive only what the feature needs. Each has its own privacy policy.
 
-### Device Permissions
-If Tempus requests Android permissions (e.g., *Storage*, *Camera*, *Notifications*), they are used exclusively on-device to enable specific user-requested features. Permission access remains local and is never transmitted to outside servers.
+| Service | Receives | Used for |
+|---|---|---|
+| AI provider(s) you configure (e.g. FreeLLMAPI and the models behind it, or any OpenAI-compatible API) | Your prompt, song titles/artists, and for **Explain my listening** your listening stats (top artists, songs, skips, playlists, hours) | AI playlists, similar songs, AI radio, listening summary, tag suggestions |
+| YouTube Music (via ytmusicapi), Song Drop / yt-dlp | Search terms, song ids | Catalog search and downloads |
+| MusicBrainz, Deezer, Last.fm | Song title and artist | Metadata and similar songs |
+| LRCLIB | Song title, artist, album, duration | Lyrics |
+| Shazam (via ShazamIO), AcoustID, AudD | Audio clip or its fingerprint | Song recognition |
 
----
+If the hub is offline and you set an **AI fallback** in the app, the app sends the prompt and song names directly to that provider.
 
-## 3. Platform & System-Level Services (Google Play)
+## 4. Platform services
+The GitHub (`tempus`) flavor includes Google Cast and Android Auto support, which use Google Play Services on the phone. Their data handling is covered by Google's privacy policy.
 
-While Tempus itself collects no information, downloading or updating the app via the **Google Play Store** or running it on an Android device with **Google Play Services** involves platform-level data handling managed directly by Google:
-
-* **Google Play Store Telemetry:** Google independently collects store interaction metrics, download numbers, and OS-level crash reports under the [Google Privacy Policy](https://policies.google.com/privacy).
-* **Google Play Services:** Android system components may process anonymized device telemetry to ensure app stability and delivery.
-* **App Data Safety Declaration:** In compliance with Google Play Developer Policies, Tempus is declared in the Google Play Console as collecting **"No user data"**.
-
----
-
-## 4. Network Connections & Third-Party APIs
-
-* Tempus allows users to connect to servers owned by them, service to which they connect voluntarily and for which they are responsible of the data exchange as standard IP addresses or standard HTTP requests. Tempus does not offer servers for users to connect to, but users may choose to connect to third-party servers not under they control and for which they must agree independently on their privacy policies.
-
-* Tempus connects to the internet strictly to fetch public radio listings (https://www.radio-browser.info) if you chose local radio usage (not required if your private server handles it). Standard IP addresses are visible to the receiving server during standard HTTP requests, but no account tokens, device IDs, or tracking headers are sent.
-
----
-
-## 5. Source Code & Independent Audits
-
-As open-source software distributed under the **GPL-3.0**, the source code is public and fully auditable:
-
-* **Repository:** https://github.com/eddyizm/tempus
-* **Issue Tracker:** https://github.com/eddyizm/tempus/issues
-
----
-
-## 6. Children's Privacy
-
-Because Tempus does not collect or process personal data, it fully complies with the Children’s Online Privacy Protection Act (COPPA) and the EU General Data Protection Regulation (GDPR).
-
----
-
-## 7. Contact Us
-
-For privacy questions or open-source inquiry:
-
-* **Email:** [eddyizm.play@gmail.com]
-* **Repository Issues:** [https://github.com/eddyizm/tempus/issues](https://github.com/eddyizm/tempus/issues)
-    
+## 5. Source code
+* This fork: https://github.com/Ajay-Balu/mySymphosiyum
+* Upstream: https://github.com/eddyizm/tempus

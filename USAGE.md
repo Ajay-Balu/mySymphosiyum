@@ -1,8 +1,20 @@
-# Tempus Usage Guide
+# mySymphosiyum Usage Guide
 
 [<- back home](README.md)
 
+mySymphosiyum is a fork of Tempus. The [mySymphosiyum features](#mysymphosiyum-features) section covers what this fork adds; the rest of the guide is the Tempus guide, updated where the fork changed things.
+
 ## Table of Contents
+- [mySymphosiyum features](#mysymphosiyum-features)
+    - [Connecting to Symphony Hub](#connecting-to-symphony-hub)
+    - [Search and download](#search-and-download)
+    - [Ask AI and similar songs](#ask-ai-and-similar-songs)
+    - [AI radio](#ai-radio)
+    - [Listening history and play counts](#listening-history-and-play-counts)
+    - [Lyrics and tags](#lyrics-and-tags)
+    - [Identify a song](#identify-a-song)
+    - [Library tools](#library-tools)
+    - [Sleep after N songs](#sleep-after-n-songs)
 - [Prerequisites](#prerequisites)
     - [Verified backends](#verified-backends)
 - [Getting Started](#getting-started)
@@ -16,9 +28,7 @@
     - [Library View](#library-view)
     - [Folder or index playback](#folder-or-index-playback)
     - [Now Playing Screen](#now-playing-screen)
-    - [Podcasts](#podcasts)
     - [Syncing the play queue](#syncing-the-play-queue)
-    - [Radio Stations](#radio-stations)
     - [Downloads](#downloads)
     - [Continue listening](#continue-listening)
 - [Navigation](#navigation)
@@ -49,6 +59,56 @@
 - [Known Issues](#known-issues)
     - [Airsonic Distorted Playback](#airsonic-distorted-playback)
     - [Support](#support)
+
+## mySymphosiyum features
+
+These need [Symphony Hub](server/symphony-hub/README.md) running next to Navidrome. Everything AI runs only when you tap it.
+
+### Connecting to Symphony Hub
+⋮ → **Settings** → **Symphony Hub**:
+- **Hub address** – defaults to your Navidrome host on port 8092.
+- **Hub token** – the `HUB_TOKEN` from the server.
+- **Test connection** – shows the hub, Song Drop and Navidrome status.
+- **Send listening history** – on by default; turn off to stop reporting plays.
+- **AI fallback** address, key and model – optional, used only when the hub is offline.
+
+### Search and download
+Search shows your library first, then **From YouTube Music**. Songs you already have show a play icon; others show a download icon. Tap it and Song Drop downloads the song, Navidrome rescans, and a notification tells you when it is ready. Follow progress (and retry failures) in ⋮ → **Song Drop downloads**.
+
+### Ask AI and similar songs
+- ⋮ → **Ask AI for a playlist** – describe what you want ("rainy evening Tamil melodies"). The result screen lists songs in your library and songs you can download. **Play all**, **Add to queue**, **Save as playlist** (creates it in Navidrome) or download the missing ones.
+- **Songs like this (AI)** – in any song's menu.
+- **Songs like this (AI)** – also in the now playing ⋮ menu (next to the heart).
+- **Add similar songs (AI)** in a playlist's menu, **Songs like this album (AI)** in an album's menu; on a playlist you can add the picks straight into it.
+
+If the AI is busy or out of quota, similar songs come from YouTube Music radio, Last.fm or Deezer instead.
+
+### AI radio
+Now playing ⋮ (next to the heart) → **AI radio for this session**. When the queue is down to its last song, the hub picks more songs from your library that fit what you are playing and adds them to Playing Next. Tap again to turn it off.
+
+### Listening history and play counts
+- A song counts as played after half its length or 4 minutes. Pressing next before that is a skip.
+- Playlists and albums count once per listening session, after 3 songs or 10 minutes.
+- ⋮ → **Listening history** has three tabs: **Songs**, **Playlists & albums** and **Top**.
+- The song menu shows plays, skips and when you last played it; playlist and album headers show their play counts. **Play history** in a song's menu, or **Play history & count** in a playlist's or album's menu, opens its own history.
+
+### Lyrics and tags
+From any song's menu:
+- **Download lyrics into the file** – fetches lyrics from LRCLIB and writes them into the file (synced lyrics also go to a `.lrc` file next to it), then Navidrome rescans.
+- **Edit tags** – title, artist, album, album artist, year, genre and track number, written into the file. **AI suggest** proposes clean tags (it removes site names such as "MassTamilan.com"). Every change is logged on the server.
+
+### Identify a song
+⋮ → **Identify a song** records 10 seconds (allow the microphone once). The hub tries Shazam, then AcoustID, then AudD. A song in your library can be played at once; anything else can be downloaded with Song Drop.
+
+### Library tools
+⋮ → **Library tools**:
+- **Explain my listening (AI)** – the AI reads your listening stats (top artists and songs, most-skipped songs, top playlists and albums of the last 90 days, listening by hour, hours in the last 30 days) and writes a short summary with 3 suggestions.
+- **Find duplicate songs** – groups songs that look like the same track.
+
+### Sleep after N songs
+Now playing → sleep timer → **After N songs…**. The count left shows under the timer button; it stops at the end of the last song.
+
+[Back to top](#table-of-contents)
 
 ## Prerequisites
 
@@ -164,7 +224,7 @@ Tap the app name in the toolbar on the Music tab of Home, or on Library. A secon
     <img src="mockup/usage/library_switcher.jpg" width=317>
 </p>
 
-"All libraries" is the default and keeps the old merged view. The filter reaches browsing and search only, so it never touches your starred items, your playlists or your downloads. On the Podcast and Radio tabs that second line names your server instead of a library, and it is not tappable there. On Downloads there is no second line at all.
+"All libraries" is the default and keeps the old merged view. The filter reaches browsing and search only, so it never touches your starred items, your playlists or your downloads. On Downloads there is no second line at all.
 
 <p align="left">
     <img src="mockup/usage/toolbar_server_name.jpg" width=317>
@@ -203,19 +263,25 @@ Tap the artwork to show four buttons over it, and tap again to hide them.
 3. Adds this track again, followed by songs similar to it, right after the current track (Instant Mix). It uses [getSimilarSongs](https://opensubsonic.netlify.app/docs/endpoints/getsimilarsongs/) of the OpenSubsonic API, so which songs you get depends on your server. For example, Navidrome gets 15 similar artists from Last.fm, then 20 top songs from each.
 4. Opens the lyrics.
 
+At the top, **⋮** (top right) opens the song menu for the playing song: play next, add to queue, playlists, go to album or artist, lyrics, tags, history and the AI actions. **ⓘ** next to it shows the track info.
+
+The icon left of the heart shows where the sound goes: a speaker for the phone speaker, Bluetooth, or headphones (wired or USB). Tap it for the volume panel.
+
+Swipe up anywhere on the now playing screen to open the queue. Swipe down to close the player.
+
 Below the playback controls is a row of three buttons.
 
 - **Sleep timer** stops playback after 5 to 60 minutes, after a number of minutes you type in, or at the end of the current track. The volume fades out before playback pauses. While a timer is set, the time left shows under the button, and tapping it again lets you cancel.
-- **Lyrics** slides over to the lyrics. Tap it again or swipe back to return.
+- **Lyrics** opens the lyrics full screen with a small player bar at the bottom (cover, title, play/pause, next and progress). Tap the bar, or swipe the lyrics sideways, to return.
 - **Queue** opens the queue.
 
-Long press the format label above the artwork, "flac" for example, to hide this row, and long press it again to bring it back. A short tap on the label shows or hides the bitrate.
+The format label ("flac", bitrate) above the artwork is hidden in mySymphosiyum; the track info dialog (ⓘ) still shows the format.
 
 Tap the title to open its album, or the artist to open the artist. Long press either one to copy it.
 
 To show the track number in front of the title, turn on **Show track number** under **Settings → UI**.
 
-The ⋮ menu next to the heart has **Play on…** and **Add to playlist**, plus **Built-in equalizer** when Built-in is picked under Settings → Sound. Tablets do not have this menu.
+The ⋮ menu next to the heart has **AI radio for this session**, **Songs like this (AI)**, **Play on…** and **Add to playlist**, plus **Built-in equalizer** when Built-in is picked under Settings → Sound. Tablets do not have this menu.
 
 **Format and bitrate**
 
@@ -233,27 +299,8 @@ Tempus saves automatically when you pause, switch to another track or seek, and 
 
 This item only shows while syncing is on.
 
-### Podcasts  
-If your server supports it - add a podcast rss feed
-<p align="left">
-    <img src="mockup/usage/add_podcast_feed.png" width=317>
-</p>
-
-### Radio Stations
-
-The Radio tab on Home lists your stations by name. Tap one to play it.
-<p align="left">
-    <img src="mockup/usage/add_radio_station.png" width=326>
-</p>
-
-Tap **Add a new radio** to add a station. Type the name and stream address yourself, or tap the search icon next to the name to look the station up by name, country or both. The search uses [radio-browser.info](https://www.radio-browser.info/), a public directory, not your server. It lists up to 30 stations, the most voted first, and **Use** fills in the fields for you.
-
-Under **Save to**, pick where the station is kept.
-
-- **Server** saves it on your server, if your server supports radio stations. If saving fails, the dialog stays open so you can switch to **Local**.
-- **Local** keeps it on the phone, marked **LOCAL** in the list. A local station can also have a cover image, which Tempus downloads and keeps on the phone. Local stations show up with every server you log into.
-
-Long press a station, or tap its ⋮, to edit or delete it. A saved station cannot be moved between Server and Local.
+### Podcasts and radio
+Podcasts and internet radio are hidden in mySymphosiyum (Home tabs, their settings and Android Auto entries). The code is still there from Tempus.
 
 ### Downloads
 

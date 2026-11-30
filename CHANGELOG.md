@@ -1,5 +1,30 @@
 # Changelog
 
+## mySymphosiyum
+
+Fork of Tempus v4.32.0. Entries below the "Tempus" heading are upstream history.
+
+### Unreleased (2026-11-30)
+* Now playing: removed the file format/bitrate chip; ⋮ at the top right opens the song menu (the player folds away when you go to an album or artist from it)
+* Now playing: output device icon next to the heart (phone speaker, Bluetooth or headphones); tap for the volume panel
+* Now playing: swipe up anywhere to open the queue
+* Lyrics open full screen with a mini player (cover, title, play/pause, next, progress); tap the bar to go back
+* Home toolbar: app name on one line; Cast and Settings moved into the ⋮ menu
+* Removed Podcast and Radio (Home tabs, their settings, Android Auto entries)
+
+### 1.0 (2026-11-30)
+* Rebrand to mySymphosiyum (`com.ajay.mysymphosiyum`), update check points at Ajay-Balu/mySymphosiyum
+* New companion service **Symphony Hub** (`server/symphony-hub`, FastAPI + SQLite) and hub settings in the app
+* Search: "From YouTube Music" results with download icons; downloads through Song Drop with notifications and a Downloads screen
+* Listening history: song play counts and skips, playlist/album sessions, History screen, play counts on playlists, albums and the song menu
+* Sleep timer "After N songs"
+* AI on demand (FreeLLMAPI and other OpenAI-compatible APIs, with in-app fallback): Ask AI for a playlist, Songs like this (song, now playing, playlist, album), AI radio, Explain my listening, tag suggestions
+* Lyrics from LRCLIB written into files (+ `.lrc`), tag editor that writes into files, duplicate finder
+* Identify a song: Shazam → AcoustID → AudD, then play or download
+* Playlist import/export is not included yet
+
+## Tempus
+
 ## [4.32.0](https://github.com/eddyizm/tempus/releases/tag/v4.32.0) (2026-11-11)
 ## What's Changed
 * fix: reduce seek bar height to prevent accidental clicks by @jaime-grj in https://github.com/eddyizm/tempus/pull/1256

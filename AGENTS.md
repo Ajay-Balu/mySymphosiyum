@@ -1,9 +1,21 @@
-# AGENTS.md - Tempus (Android Subsonic Client)
+# AGENTS.md - mySymphosiyum (Tempus fork for Navidrome + Symphony Hub)
 
 ## Project Overview
-**Tempus** is an open-source Android music client for Subsonic servers. Two product flavors:
-- **tempus** (`com.eddyizm.tempus`) - GitHub release with Android Auto & Chromecast
-- **degoogled** (`com.eddyizm.degoogled.tempus`) - IzzyOnDroid/F-Droid release, no Google services
+**mySymphosiyum** is a personal fork of **Tempus** (forked at v4.32.0), an open-source Android music client for Subsonic servers. It targets one Navidrome server plus the **Symphony Hub** companion service in `server/symphony-hub/` (FastAPI + SQLite: Song Drop downloads, listening history, AI, lyrics, tag writing, recognition).
+
+Flavors:
+- **tempus** (`com.ajay.mysymphosiyum`) - the build in use; Android Auto & Chromecast
+- **degoogled** (`com.eddyizm.degoogled.tempus`) / **play** - upstream flavors, untouched and not used
+
+## mySymphosiyum specifics
+- **Fork code lives in** `app/src/main/java/com/eddyizm/tempus/hub/` (Kotlin). Upstream files only get small hooks that call into it; keep it that way so upstream merges stay easy. Search for `com.eddyizm.tempus.hub.` to find every hook.
+- Key hub classes: `HubApi` (all hub endpoints), `HubPlayReporter` (play events + offline outbox), `HubMenu` (menu actions), `HubResultsActivity` (AI/similar/recognition results), `HubRadio`, `NowPlayingExtras` (song menu, output icon, full-screen lyrics), `SwipeUpLinearLayout`, `HubCast`.
+- New strings are `hub_*` in `values/strings.xml` (English only). Layouts/menus prefixed `hub` or `*_hub_*`.
+- Podcasts/radio are hidden (Home tabs, their settings and Android Auto entries) but the code remains.
+- **Never commit secrets**: hub token, Navidrome password, AI keys stay in the server's compose file and the phone's settings. `server/symphony-hub/compose-service.yml` holds placeholders only.
+- Windows + Desktop Commander: Gradle needs `JAVA_HOME` = Android Studio `jbr` and `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=<short path>` or it fails with "Unable to establish loopback connection".
+- `App.getInstance()` is a bare `new App()` without a context; use `App.getContext()` for files/dirs.
+- Hub tests: `cd server/symphony-hub && python -m pytest -q` (needs ffmpeg).
 
 ## Build & Development
 
@@ -102,7 +114,7 @@
 | Generate lint baseline | `./gradlew updateLintBaseline` |
 
 ## Gotchas
-- **Two app IDs**: `com.eddyizm.tempus` vs `com.eddyizm.degoogled.tempus` - debug adds `.debug` suffix
+- **App IDs**: `com.ajay.mysymphosiyum` (tempus flavor) vs `com.eddyizm.degoogled.tempus` - debug adds `.debug` suffix
 - **Media3 Cast** only in `tempus` flavor (`tempusImplementation libs.media3.cast`)
 - **FFmpeg decoder** is a local AAR (`libs/lib-decoder-ffmpeg-release.aar`), built separately via `bin/build.sh`
 - **Room schemas** committed to `app/schemas/` - update on schema changes
