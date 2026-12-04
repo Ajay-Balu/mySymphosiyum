@@ -82,12 +82,7 @@ class HubSearchViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun update(videoId: String, d: HubDownload) {
         publish(rows.map { r ->
-            if (r.catalog?.id == videoId) r.copy(
-                state = d.status,
-                detail = if (d.status == "failed") d.error else d.progress,
-                catalog = r.catalog!!.copy(state = d.status, downloadId = d.id, ndSongId = d.ndSongId),
-                download = d,
-            ) else r
+            if (r.catalog?.id == videoId) r.withDownload(d) else r
         })
     }
 
@@ -104,12 +99,7 @@ class HubSearchViewModel(app: Application) : AndroidViewModel(app) {
                         val d = r.catalog?.let { latest[it.id] }
                         if (d != null && (d.status != r.state || d.progress != r.detail)) {
                             changed = true
-                            r.copy(
-                                state = d.status,
-                                detail = if (d.status == "failed") d.error else d.progress,
-                                catalog = r.catalog!!.copy(state = d.status, downloadId = d.id, ndSongId = d.ndSongId),
-                                download = d,
-                            )
+                            r.withDownload(d)
                         } else r
                     }
                     if (changed) {
@@ -124,6 +114,17 @@ class HubSearchViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
     }
+}
+
+/** A stopped or deleted download shows the download icon again. */
+internal fun HubRow.withDownload(d: HubDownload): HubRow {
+    val state = if (d.status == "cancelled" || d.status == "deleted") "new" else d.status
+    return copy(
+        state = state,
+        detail = if (d.status == "failed") d.error else if (state == "new") null else d.progress,
+        catalog = catalog!!.copy(state = state, downloadId = d.id, ndSongId = if (state == "new") null else d.ndSongId),
+        download = if (state == "new") null else d,
+    )
 }
 
 internal fun HubRow.isBusy() = state == "queued" || state == "downloading" || state == "scanning"

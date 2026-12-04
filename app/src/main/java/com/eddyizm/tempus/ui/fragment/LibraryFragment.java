@@ -85,6 +85,13 @@ public class LibraryFragment extends Fragment implements ClickCallback {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        // mySymphosiyum: playlists first, music folders last.
+        android.view.ViewGroup sections = bind.libraryLinearLayoutContainer;
+        sections.removeView(bind.libraryPlaylistSector);
+        sections.addView(bind.libraryPlaylistSector, 0);
+        sections.removeView(bind.libraryMusicFolderSector);
+        sections.addView(bind.libraryMusicFolderSector);
+
         initAppBar();
         initMusicFolderView();
         initAlbumView();

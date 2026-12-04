@@ -360,7 +360,7 @@ def test_taste_profile_and_status(make):
     t = c.get("/api/taste", headers=H).json()
     assert t["top_artists"][0] == {"artist": "Harris Jayaraj", "plays": 2}
     s = c.get("/api/status", headers=H).json()
-    assert s["version"] == "0.2.0" and "ai" in s["features"] and s["recognition"][0] == "ShazamIO"
+    assert s["version"] == "0.3.0" and "ai" in s["features"] and s["recognition"][0] == "ShazamIO"
 
 
 def test_prompts_mention_inputs():

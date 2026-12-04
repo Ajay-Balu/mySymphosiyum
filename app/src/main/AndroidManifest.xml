@@ -123,6 +123,16 @@
                 android:value="true" />
         </service>
 
+        <activity
+            android:name=".hub.HubSelectActivity"
+            android:exported="false"
+            android:theme="@style/AppTheme" />
+
+        <activity
+            android:name=".hub.HubChartActivity"
+            android:exported="false"
+            android:theme="@style/AppTheme" />
+
         <service
             android:name=".hub.HubIdentifyService"
             android:exported="false"

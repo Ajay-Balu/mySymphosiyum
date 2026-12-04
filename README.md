@@ -33,6 +33,14 @@ Works with any OpenAI-compatible API (first provider: FreeLLMAPI) with fallback 
 - **Explain my listening** – A short summary of your habits with suggestions.
 - **Tag suggestions** – Cleans titles, artists and albums (removes site names such as "MassTamilan.com").
 
+### Home charts
+- Spotify-style rows at the top of Home: Tamil Top 50, Top India this week, International Top 50, Trending today, Your top this week, Most searched Tamil, Today's Tamil Top 50 (JioSaavn + YouTube Music, matched to your library).
+- Songs you have play at once; the rest download with one tap. Full chart view with Play all, Shuffle and Download missing.
+
+### Delete and stop
+- Delete songs from the server (one, many via Select, or extra duplicate copies) into a 30-day recycle bin, with confirmation and Undo.
+- Stop a download with ✕; remove a just-finished accidental download with 🗑.
+
 ### History and stats
 - Play count per song (a play counts after half the song or 4 minutes; earlier "next" is a skip).
 - Session-based play counts for playlists and albums (a session counts after 3 songs or 10 minutes).

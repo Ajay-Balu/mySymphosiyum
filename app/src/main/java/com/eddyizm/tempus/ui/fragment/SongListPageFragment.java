@@ -264,6 +264,19 @@ public class SongListPageFragment extends Fragment implements ClickCallback {
         });
 
         searchView.setPadding(-32, 0, 0, 0);
+
+        menu.add(Menu.NONE, R.id.action_hub_select, Menu.NONE, R.string.hub_menu_select)
+                .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.action_hub_select) {
+            com.eddyizm.tempus.hub.HubSelectActivity.start(requireActivity(),
+                    songHorizontalAdapter != null ? songHorizontalAdapter.getItems() : null, null);
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     private void hideKeyboard(View view) {

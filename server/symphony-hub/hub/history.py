@@ -10,7 +10,7 @@ The app sends one event each time a track stops playing. The hub decides:
 from .config import settings
 from .db import now_ms
 
-SOURCE_TYPES = {"playlist", "album", "artist", "queue", "search", "ai", "radio", "favorites", "other"}
+SOURCE_TYPES = {"playlist", "album", "artist", "queue", "search", "ai", "radio", "chart", "favorites", "other"}
 
 
 def is_counted(played_ms, duration_ms):

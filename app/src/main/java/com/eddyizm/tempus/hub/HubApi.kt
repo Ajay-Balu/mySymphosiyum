@@ -52,6 +52,73 @@ data class HubDownload(
     val isActive get() = status != "available" && status != "failed"
 }
 
+/** A song in the recycle bin (deleted from the app, restorable for 30 days). */
+data class TrashItem(
+    val id: Long = 0,
+    @SerializedName("song_id") val songId: String? = null,
+    val title: String? = null,
+    val artist: String? = null,
+    val album: String? = null,
+    @SerializedName("cover_art") val coverArt: String? = null,
+    @SerializedName("rel_path") val relPath: String = "",
+    @SerializedName("deleted_at") val deletedAt: Long = 0,
+    @SerializedName("expires_at") val expiresAt: Long = 0,
+)
+
+data class DeleteFailure(val id: String = "", val error: String = "")
+
+data class DeleteResult(
+    val deleted: List<TrashItem> = emptyList(),
+    val failed: List<DeleteFailure> = emptyList(),
+)
+
+data class SongIdsBody(@SerializedName("song_ids") val songIds: List<String>)
+
+/** One song in a home chart (JioSaavn / YouTube Music top lists, or your own top songs). */
+data class ChartItem(
+    val rank: Int = 0,
+    val key: String = "",
+    val title: String = "",
+    val artist: String = "",
+    val album: String = "",
+    val duration: String = "",
+    val thumb: String = "",
+    @SerializedName("video_id") val videoId: String? = null,
+    /** library | new | in_library | queued | downloading | scanning | available | failed */
+    val state: String = "new",
+    @SerializedName("nd_song_id") val ndSongId: String? = null,
+    @SerializedName("cover_art") val coverArt: String? = null,
+    @SerializedName("download_id") val downloadId: Long? = null,
+    val plays: Int? = null,
+) {
+    /** Playable from Navidrome right now. */
+    val playable get() = ndSongId != null && (state == "library" || state == "available")
+    val busy get() = state == "queued" || state == "downloading" || state == "scanning"
+}
+
+data class ChartShelf(
+    val id: String = "",
+    val title: String = "",
+    val subtitle: String = "",
+    val source: String = "",
+    @SerializedName("in_library") val inLibrary: Int = 0,
+    val total: Int = 0,
+    val items: List<ChartItem> = emptyList(),
+)
+
+data class HomeCharts(
+    @SerializedName("updated_at") val updatedAt: Long = 0,
+    val shelves: List<ChartShelf> = emptyList(),
+)
+
+data class ChartDownloadIn(
+    val title: String,
+    val artist: String,
+    val album: String,
+    val thumb: String,
+    @SerializedName("video_id") val videoId: String?,
+)
+
 data class HubStatus(
     val version: String = "",
     val songdrop: Boolean = false,
@@ -290,6 +357,30 @@ object HubApi {
         get("/api/downloads", mapOf("active" to activeOnly.toString(), "since" to since?.toString()))
 
     fun retryDownloadBlocking(id: Long): HubDownload = post("/api/downloads/$id/retry", null)
+
+    /** Stops a queued or running Song Drop download (anything it saved is removed again). */
+    fun cancelDownloadBlocking(id: Long): HubDownload = post("/api/downloads/$id/cancel", null)
+
+    // -------------------------------------------------------------- delete / recycle bin
+    fun deleteSongsBlocking(ids: List<String>): DeleteResult = post("/api/library/delete", SongIdsBody(ids), slow = true)
+
+    fun trashBlocking(): List<TrashItem> = get("/api/trash")
+
+    fun restoreBlocking(trashId: Long): TrashItem = post("/api/trash/$trashId/restore", null, slow = true)
+
+    fun purgeBlocking(trashId: Long) {
+        exec(Request.Builder().url(url("/api/trash/$trashId")).delete())
+    }
+
+    // -------------------------------------------------------------- home charts
+    fun homeBlocking(limit: Int = 20): HomeCharts = get("/api/home", mapOf("limit" to limit.toString()), slow = true)
+
+    fun chartBlocking(shelfId: String): ChartShelf = get("/api/home/$shelfId", slow = true)
+
+    /** Downloads a chart song with Song Drop (or retries a failed one). */
+    fun chartDownloadBlocking(item: ChartItem): HubDownload =
+        if (item.state == "failed" && item.downloadId != null) retryDownloadBlocking(item.downloadId)
+        else post("/api/home/download", ChartDownloadIn(item.title, item.artist, item.album, item.thumb, item.videoId), slow = true)
 
     fun postPlaysBlocking(events: List<PlayEvent>) {
         exec(Request.Builder().url(url("/api/plays/batch")).post(gson.toJson(PlayBatch(events)).toRequestBody(JSON)))

@@ -134,6 +134,8 @@ public class SearchFragment extends Fragment implements ClickCallback, com.eddyi
         bind.searchResultTracksRecyclerView.setHasFixedSize(true);
 
         songHorizontalAdapter = new SongHorizontalAdapter(getViewLifecycleOwner(), this, true, false, null);
+        bind.hubSearchSelect.setOnClickListener(v -> com.eddyizm.tempus.hub.HubSelectActivity.start(requireActivity(),
+                songHorizontalAdapter.getItems(), getString(R.string.search_title_song)));
         setMediaBrowserListenableFuture();
         reapplyPlayback();
 

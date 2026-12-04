@@ -17,12 +17,14 @@ from . import ai as ai_mod
 from . import history, media, recognize
 from .ai import AIGateway, AIUnavailable
 from .catalog import Catalog, lib_song, resolve
+from .charts import Charts
+from .trash import Trash, TrashError
 from .clients import Navidrome, SongDrop
 from .config import settings
 from .db import DB
 from .downloads import DownloadTracker, annotate_results, read_archive
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 log = logging.getLogger("hub")
 
 
@@ -108,7 +110,16 @@ class DownloadIn(BaseModel):
 
 
 # ------------------------------------------------------------------ app
-def create_app(db=None, songdrop=None, navidrome=None, start_tracker=True, token=None, ai=None, catalog=None):
+class ChartDownloadIn(BaseModel):
+    title: str
+    artist: str = ""
+    album: str = ""
+    thumb: str = ""
+    video_id: Optional[str] = None
+
+
+def create_app(db=None, songdrop=None, navidrome=None, start_tracker=True, token=None, ai=None, catalog=None,
+               chart_sources=None):
     state = {}
     expected = settings.token if token is None else token
 
@@ -120,10 +131,16 @@ def create_app(db=None, songdrop=None, navidrome=None, start_tracker=True, token
         state["tracker"] = DownloadTracker(state["db"], state["sd"], state["nd"])
         state["ai"] = ai or AIGateway()
         state["cat"] = catalog or Catalog()
+        state["charts"] = Charts(state["db"], state["nd"], state["tracker"], state["cat"], chart_sources)
+        state["trash"] = Trash(state["db"], state["nd"], state["tracker"], state["sd"], state["charts"])
         if start_tracker:
             state["tracker"].run_forever()
+            state["charts"].run_forever()
+            state["trash"].run_forever()
         yield
         state["tracker"].stop()
+        state["charts"].stop()
+        state["trash"].stop()
 
     app = FastAPI(title="Symphony Hub", version=VERSION, lifespan=lifespan)
 
@@ -148,7 +165,7 @@ def create_app(db=None, songdrop=None, navidrome=None, start_tracker=True, token
         return {"version": VERSION, "songdrop": state["sd"].ping(),
                 "navidrome": state["nd"].ping() if state["nd"].configured() else None,
                 "ai": [f"{p['name']}: {', '.join(p['models'])}" for p in state["ai"].providers],
-                "features": ["catalog", "downloads", "history", "stats", "ai", "lyrics", "tags",
+                "features": ["catalog", "home", "delete", "downloads", "history", "stats", "ai", "lyrics", "tags",
                              "recognize", "duplicates", "playlists"],
                 "recognition": [n for n, _, ok in recognize.ENGINES if ok()]}
 
@@ -178,6 +195,27 @@ def create_app(db=None, songdrop=None, navidrome=None, start_tracker=True, token
         if not r:
             raise HTTPException(404, "no such download")
         return r
+
+    @app.post("/api/downloads/{did}/cancel", dependencies=secured)
+    def cancel_download(did: int):
+        """Stop a download - or take back one that already finished (accidental tap)."""
+        row = state["tracker"].row(did)
+        if not row:
+            raise HTTPException(404, "no such download")
+        if row["status"] == "available" and row["nd_song_id"]:
+            res = state["trash"].delete([row["nd_song_id"]])      # restorable from the recycle bin
+            if res["failed"]:
+                raise HTTPException(409, res["failed"][0]["error"])
+            return state["tracker"].row(did)
+        if row["status"] == "available":
+            try:
+                state["sd"].cancel(row["job_id"])                 # Song Drop removes a file saved < 1 h ago
+            except Exception as e:
+                raise HTTPException(502, f"Song Drop: {e}")
+            state["tracker"]._set(did, status="cancelled", progress="", error="")
+            state["nd"].start_scan_safe()
+            return state["tracker"].row(did)
+        return state["tracker"].cancel(did)
 
     @app.post("/api/downloads/{did}/retry", dependencies=secured)
     def retry_download(did: int):
@@ -438,6 +476,67 @@ def create_app(db=None, songdrop=None, navidrome=None, start_tracker=True, token
         if applied:
             state["nd"].start_scan_safe()
         return {"applied": applied, "rescan": bool(applied)}
+
+    # -------------------------------------------------------------- home charts
+    @app.get("/api/home", dependencies=secured)
+    def home(limit: int = 20):
+        """Chart shelves for the app's home page (each item says whether it is in the library)."""
+        return state["charts"].home(history.top, read_archive(), limit=max(1, min(limit, 100)))
+
+    @app.get("/api/home/{shelf_id}", dependencies=secured)
+    def home_shelf(shelf_id: str):
+        s = state["charts"].shelf(shelf_id, history.top, read_archive())
+        if not s:
+            raise HTTPException(404, "no such chart")
+        return s
+
+    @app.post("/api/home/refresh", dependencies=secured)
+    def home_refresh():
+        state["charts"].build(force=True)
+        return {"ok": True}
+
+    @app.post("/api/home/download", dependencies=secured)
+    def home_download(item: ChartDownloadIn):
+        try:
+            return state["charts"].download(item.model_dump())
+        except LookupError as e:
+            raise HTTPException(404, str(e))
+        except Exception as e:
+            raise HTTPException(502, f"Song Drop download failed: {e}")
+
+    # -------------------------------------------------------------- delete / recycle bin
+    @app.post("/api/library/delete", dependencies=secured)
+    def delete_songs(body: SongIdsIn):
+        """Move songs to the recycle bin (restorable for 30 days)."""
+        if not body.song_ids:
+            raise HTTPException(400, "no songs given")
+        if len(body.song_ids) > 500:
+            raise HTTPException(400, "at most 500 songs at once")
+        return state["trash"].delete(body.song_ids)
+
+    @app.delete("/api/songs/{song_id}", dependencies=secured)
+    def delete_song(song_id: str):
+        res = state["trash"].delete([song_id])
+        if res["failed"]:
+            raise HTTPException(404, res["failed"][0]["error"])
+        return res["deleted"][0]
+
+    @app.get("/api/trash", dependencies=secured)
+    def trash_list(limit: int = 200):
+        return state["trash"].list(limit)
+
+    @app.post("/api/trash/{tid}/restore", dependencies=secured)
+    def trash_restore(tid: int):
+        try:
+            return state["trash"].restore(tid)
+        except TrashError as e:
+            raise HTTPException(404, str(e))
+
+    @app.delete("/api/trash/{tid}", dependencies=secured)
+    def trash_purge(tid: int):
+        if not state["trash"].purge(tid):
+            raise HTTPException(404, "not in the recycle bin")
+        return {"ok": True}
 
     @app.post("/api/lyrics/{song_id}", dependencies=secured)
     def lyrics(song_id: str, save: bool = True):

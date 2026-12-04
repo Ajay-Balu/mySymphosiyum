@@ -13,6 +13,8 @@ import com.bumptech.glide.Glide
 import com.eddyizm.tempus.R
 import com.eddyizm.tempus.glide.CustomGlideRequest
 import com.google.android.material.progressindicator.CircularProgressIndicator
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 
 /** One row model shared by the search section and the Downloads screen. */
 data class HubRow(
@@ -44,6 +46,22 @@ interface HubRowListener {
 class HubCatalogAdapter(private val listener: HubRowListener) :
     ListAdapter<HubRow, HubCatalogAdapter.VH>(DIFF) {
 
+    /** Stop button on queued / downloading rows: cancels the Song Drop job and shows the row as stopped. */
+    private fun stop(h: VH, row: HubRow) {
+        val ctx = h.itemView.context
+        val id = row.download?.id ?: row.catalog?.downloadId
+        var c: android.content.Context? = ctx
+        while (c != null && c !is androidx.lifecycle.LifecycleOwner) c = (c as? android.content.ContextWrapper)?.baseContext
+        val scope = (c as? androidx.lifecycle.LifecycleOwner)?.lifecycleScope ?: return
+        scope.launch {
+            if (HubDownloadStop.stop(ctx, id, row.title)) {
+                val stopped = if (row.catalog == null) row.copy(state = "cancelled", detail = null)
+                    else row.copy(state = "new", detail = null, download = null, catalog = row.catalog.copy(state = "new", ndSongId = null))
+                submitList(currentList.map { if (it.key == row.key) stopped else it })
+            }
+        }
+    }
+
     class VH(v: View) : RecyclerView.ViewHolder(v) {
         val cover: ImageView = v.findViewById(R.id.hub_item_cover)
         val title: TextView = v.findViewById(R.id.hub_item_title)
@@ -69,10 +87,14 @@ class HubCatalogAdapter(private val listener: HubRowListener) :
         }
 
         val (statusText, busy, icon, actionable) = when (row.state) {
-            "queued" -> Quad(ctx.getString(R.string.hub_state_queued), true, 0, false)
-            "downloading" -> Quad(row.detail?.takeIf { it.isNotBlank() } ?: ctx.getString(R.string.hub_state_downloading), true, 0, false)
+            "queued" -> Quad(ctx.getString(R.string.hub_state_queued), false, R.drawable.ic_close, true)
+            "downloading" -> Quad(row.detail?.takeIf { it.isNotBlank() } ?: ctx.getString(R.string.hub_state_downloading), false, R.drawable.ic_close, true)
+            "cancelled" -> Quad(ctx.getString(R.string.hub_state_cancelled), false, R.drawable.ic_refresh, true)
+            "deleted" -> Quad(ctx.getString(R.string.hub_state_deleted), false, R.drawable.ic_delete, false)
             "scanning" -> Quad(ctx.getString(R.string.hub_state_scanning), true, 0, false)
-            "available" -> Quad(ctx.getString(R.string.hub_state_available), false, R.drawable.ic_check_circle, false)
+            // Finished download: the button removes it again (asks first; goes to the recycle bin).
+            "available" -> Quad(ctx.getString(R.string.hub_state_available), false, R.drawable.ic_delete,
+                (row.download?.id ?: row.catalog?.downloadId) != null)
             "in_library" -> Quad(ctx.getString(R.string.hub_state_in_library), false, R.drawable.ic_check_circle, false)
             "failed" -> Quad(row.detail?.takeIf { it.isNotBlank() } ?: ctx.getString(R.string.hub_state_failed), false, R.drawable.ic_refresh, true)
             "library" -> Quad(row.detail?.takeIf { it.isNotBlank() }, false, R.drawable.ic_play, true)
@@ -86,12 +108,27 @@ class HubCatalogAdapter(private val listener: HubRowListener) :
         h.action.isEnabled = actionable
         h.action.contentDescription = ctx.getString(
             when (row.state) {
-                "failed" -> R.string.hub_action_retry
+                "failed", "cancelled" -> R.string.hub_action_retry
+                "queued", "downloading" -> R.string.hub_stop
+                "available" -> R.string.hub_remove_download
                 "library" -> R.string.hub_action_play
                 else -> R.string.hub_action_download
             }
         )
-        h.action.setOnClickListener { if (actionable) listener.onHubRowAction(row) }
+        h.action.setOnClickListener {
+            when {
+                HubDownloadStop.canStop(row.state) -> stop(h, row)
+                row.state == "available" -> {
+                    val act = h.itemView.context.let { c ->
+                        var x: android.content.Context? = c
+                        while (x != null && x !is android.app.Activity) x = (x as? android.content.ContextWrapper)?.baseContext
+                        x as? android.app.Activity
+                    }
+                    if (act != null) HubDownloadStop.confirmRemove(act, row.title) { stop(h, row) }
+                }
+                actionable -> listener.onHubRowAction(row)
+            }
+        }
         h.itemView.setOnClickListener { listener.onHubRowClick(row) }
     }
 

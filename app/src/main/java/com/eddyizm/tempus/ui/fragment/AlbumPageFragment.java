@@ -168,6 +168,12 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
                 return true;
             }
 
+        if (item.getItemId() == R.id.action_hub_select) {
+            AlbumID3 a = albumPageViewModel.getAlbum().getValue();
+            com.eddyizm.tempus.hub.HubSelectActivity.start(requireActivity(),
+                    albumPageViewModel.getAlbumSongLiveList().getValue(), a != null ? a.getName() : null);
+            return true;
+        }
         if (item.getItemId() == R.id.action_hub_similar_album || item.getItemId() == R.id.action_hub_album_history) {
             AlbumID3 hubAlbum = albumPageViewModel.getAlbum().getValue();
             if (hubAlbum != null && hubAlbum.getId() != null) {

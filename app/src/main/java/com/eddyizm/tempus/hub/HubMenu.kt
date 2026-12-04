@@ -99,6 +99,10 @@ object HubMenu {
             HubHistoryActivity.startForSong(activity, song.id, song.title)
             dismiss.run()
         }
+        root.findViewById<View>(R.id.hub_song_delete_text_view).setOnClickListener {
+            dismiss.run()
+            HubDelete.deleteOne(activity, song.id, song.title)
+        }
     }
 
     // ------------------------------------------------------------ playlist / album pages

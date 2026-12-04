@@ -2,6 +2,8 @@ r"""Song Drop bridge: start downloads, follow the Song Drop job, then find the s
 
 Status flow:  queued -> downloading -> scanning -> available
                                    \-> failed
+              queued/downloading -> cancelled (stopped from the app)
+              available -> deleted (moved to the recycle bin) -> available (restored)
 "scanning" = Song Drop finished, waiting for Navidrome to index the file. The tracker
 triggers a Navidrome scan once, then looks the file up by path (or by title+artist when
 Song Drop skipped it because it was already in the library).
@@ -17,7 +19,8 @@ from .db import now_ms
 
 log = logging.getLogger("hub.downloads")
 
-FINAL = ("available", "failed")
+FINAL = ("available", "failed", "cancelled", "deleted")
+ACTIVE = ("queued", "downloading", "scanning")
 
 
 def _norm(s):
@@ -60,7 +63,7 @@ class DownloadTracker:
         sql, args = "SELECT * FROM downloads", []
         cond = []
         if active_only:
-            cond.append("status NOT IN ('available','failed')")
+            cond.append("status IN ('queued','downloading','scanning')")
         if since:
             cond.append("updated_at > ?")
             args.append(int(since))
@@ -84,7 +87,7 @@ class DownloadTracker:
         """item = a Song Drop search result of type 'song'."""
         vid = item["id"]
         existing = self.latest_by_video([vid]).get(vid)
-        if existing and existing["status"] not in ("failed",):
+        if existing and existing["status"] not in ("failed", "cancelled", "deleted"):
             return existing  # already queued, running or done
         body = {"type": "song", "id": vid, "title": item.get("title", ""), "artist": item.get("artist", ""),
                 "album": item.get("album", ""), "album_id": item.get("album_id"), "music": item.get("music", True)}
@@ -96,6 +99,23 @@ class DownloadTracker:
             (vid, job.get("id"), item.get("title", ""), item.get("artist", ""), item.get("album", ""),
              item.get("thumb", ""), "queued", t, t))
         self._wake.set()
+        return self.row(did)
+
+    def cancel(self, did):
+        """Stop a queued/running download. A song that already landed goes to the recycle bin instead."""
+        r = self.row(did)
+        if not r:
+            return None
+        if r["status"] in ("queued", "downloading", "scanning"):
+            # Song Drop also takes back a file it finished saving moments ago.
+            if r["job_id"]:
+                try:
+                    self.sd.cancel(r["job_id"])
+                except Exception as e:
+                    log.info("Song Drop cancel failed (%s); marking it stopped anyway", e)
+            self._set(did, status="cancelled", progress="", error="")
+            if r["status"] == "scanning":
+                self._request_scan()
         return self.row(did)
 
     def retry(self, did):
@@ -134,7 +154,7 @@ class DownloadTracker:
             self._wake.clear()
 
     def tick(self):
-        active = self.db.q("SELECT * FROM downloads WHERE status NOT IN ('available','failed')")
+        active = self.db.q("SELECT * FROM downloads WHERE status IN ('queued','downloading','scanning')")
         if not active:
             return
         jobs = {}
@@ -163,6 +183,9 @@ class DownloadTracker:
         if st == "running":
             if r["status"] != "downloading" or r["progress"] != job.get("progress", ""):
                 self._set(r["id"], status="downloading", progress=job.get("progress", "")[:200])
+            return
+        if st == "cancelled":
+            self._set(r["id"], status="cancelled", progress="", error="")
             return
         if st == "failed":
             self._set(r["id"], status="failed", error=(job.get("error") or "download failed")[:500])
@@ -235,7 +258,9 @@ def annotate_results(results, tracker, archive_ids):
         x = dict(x)
         if x.get("type") == "song":
             r = rows.get(x["id"])
-            if r:
+            if r and r["status"] in ("cancelled", "deleted"):
+                x["state"] = "new"     # stopped or deleted: can be downloaded again
+            elif r:
                 x["state"] = r["status"]
                 x["download_id"] = r["id"]
                 x["nd_song_id"] = r["nd_song_id"]

@@ -1063,7 +1063,7 @@
     <string name="hub_tools_hint">AI only runs when you tap a button.</string>
     <string name="hub_tools_your_listening">Your listening</string>
     <string name="hub_tools_suggestions">Suggestions</string>
-    <string name="hub_dupes_summary">%1$d duplicate groups in %2$d songs. Tap one to play it.</string>
+    <string name="hub_dupes_summary">%1$d duplicate groups in %2$d songs. ▶ plays a copy, 🗑 deletes it.</string>
     <string name="hub_lyrics_searching">Looking for lyrics…</string>
     <string name="hub_lyrics_saved_synced">Synced lyrics saved</string>
     <string name="hub_lyrics_saved_plain">Lyrics saved</string>
@@ -1134,4 +1134,76 @@
     <string name="hub_play">Play</string>
     <string name="hub_download">Download</string>
     <string name="hub_download_started">Downloading %1$s</string>
+    <string name="hub_chart_subtitle">%1$s · %2$d of %3$d in your library</string>
+    <string name="hub_chart_see_all">See the whole chart</string>
+    <string name="hub_chart_shuffle">Shuffle</string>
+    <string name="hub_chart_download_missing">Download missing</string>
+    <string name="hub_chart_download_missing_n">Download %1$d missing</string>
+    <string name="hub_chart_download_missing_confirm">Download the %1$d songs from “%2$s” that aren\'t in your library with Song Drop?</string>
+    <string name="hub_chart_downloads_started">%1$d downloads started</string>
+    <string name="hub_chart_downloading">%1$s is downloading…</string>
+    <string name="hub_chart_nothing_to_play">None of these songs are in your library yet</string>
+    <string name="hub_src_chart">Chart: %1$s</string>
+    <string name="hub_chart_tamil_top50">Tamil Top 50 (chart)</string>
+    <string name="hub_chart_india_weekly">Top India this week (chart)</string>
+    <string name="hub_chart_international_top50">International Top 50 (chart)</string>
+    <string name="hub_chart_trending_today">Trending today (chart)</string>
+    <string name="hub_chart_your_top_week">Your top this week</string>
+    <string name="hub_chart_most_searched_tamil">Most searched Tamil (chart)</string>
+    <string name="hub_chart_tamil_today">Today\'s Tamil Top 50 (chart)</string>
+    <string name="hub_song_delete">Delete from server</string>
+    <string name="hub_delete_one_title">Delete “%1$s”?</string>
+    <plurals name="hub_delete_many_title">
+        <item quantity="one">Delete %d song?</item>
+        <item quantity="other">Delete %d songs?</item>
+    </plurals>
+    <string name="hub_delete_message">The file is moved to the recycle bin on your server and disappears from your library. You can restore it from Library tools → Recycle bin for 30 days.</string>
+    <string name="hub_delete_confirm">Delete</string>
+    <string name="hub_delete_working">Moving to the recycle bin…</string>
+    <plurals name="hub_deleted_n">
+        <item quantity="one">%d song moved to the recycle bin</item>
+        <item quantity="other">%d songs moved to the recycle bin</item>
+    </plurals>
+    <string name="hub_delete_failed">Couldn\'t delete: %1$s</string>
+    <string name="hub_delete_partly">%1$d moved to the recycle bin, %2$d couldn\'t be deleted</string>
+    <string name="hub_undo">Undo</string>
+    <plurals name="hub_restored_n">
+        <item quantity="one">%d song restored</item>
+        <item quantity="other">%d songs restored</item>
+    </plurals>
+    <string name="hub_trash_title">Recycle bin</string>
+    <string name="hub_trash_empty">The recycle bin is empty.</string>
+    <plurals name="hub_trash_summary">
+        <item quantity="one">%d song. Restore it, or delete it for good. Songs are deleted for good after 30 days.</item>
+        <item quantity="other">%d songs. Restore them, or delete them for good. Songs are deleted for good after 30 days.</item>
+    </plurals>
+    <string name="hub_trash_dates">Deleted %1$s · gone for good after %2$s</string>
+    <string name="hub_trash_restore">Restore</string>
+    <string name="hub_trash_purge">Delete for good</string>
+    <string name="hub_trash_purge_title">Delete “%1$s” for good?</string>
+    <string name="hub_trash_purge_message">The file is removed from your server now. This can\'t be undone.</string>
+    <string name="hub_dupes_delete_extras">Delete %1$d extra copies (keep ★)</string>
+    <string name="hub_dupes_best_hint">★ = the copy that is kept by “Delete extra copies”: lossless first, then the highest bitrate.</string>
+    <string name="hub_menu_select">Select songs…</string>
+    <string name="hub_menu_select_short">Select</string>
+    <string name="hub_select_title">Select songs</string>
+    <string name="hub_select_all">Select all</string>
+    <string name="hub_select_none">Select none</string>
+    <string name="hub_select_nothing">No songs to select yet</string>
+    <string name="hub_select_delete_n">Delete %1$d</string>
+    <plurals name="hub_selected_n">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
+    <string name="hub_stop">Stop</string>
+    <string name="hub_stop_title">Stop downloading “%1$s”?</string>
+    <string name="hub_stop_message">Song Drop stops and removes anything it already saved. You can download it again later.</string>
+    <string name="hub_keep_downloading">Keep downloading</string>
+    <string name="hub_download_stopped">Stopped “%1$s”</string>
+    <string name="hub_state_cancelled">Stopped · tap ↻ to download again</string>
+    <string name="hub_state_deleted">Deleted (in the recycle bin)</string>
+    <string name="hub_remove_download">Remove download</string>
+    <string name="hub_remove_title">Remove “%1$s”?</string>
+    <string name="hub_remove_message">Downloaded by mistake? It is moved to the recycle bin and removed from your library. You can restore it from Library tools → Recycle bin for 30 days.</string>
+    <string name="hub_select_queue">Queue</string>
 </resources>

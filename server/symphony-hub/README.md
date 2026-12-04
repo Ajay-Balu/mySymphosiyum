@@ -1,4 +1,4 @@
-# Symphony Hub (v0.2)
+# Symphony Hub (v0.3)
 
 Companion service for the mySymphosiyum Android player. Runs in the `music` stack next to
 Navidrome (4533) and Song Drop (8091), on port **8092**. All routes except `/api/health` need
@@ -21,6 +21,11 @@ Navidrome (4533) and Song Drop (8091), on port **8092**. All routes except `/api
 | | POST `/api/ai/stats`, `/api/ai/metadata/{song_id}` | Listening summary; tag fix suggestions |
 | Files | GET/PUT `/api/tags/{song_id}` | Read/write tags in the file (journal in `data/tag-history.jsonl`) |
 | | POST `/api/lyrics/{song_id}?save=true` | LRCLIB lyrics → embedded + `.lrc` sidecar, then Navidrome rescan |
+| Home | GET `/api/home?limit=`, GET `/api/home/{shelf_id}` | Chart shelves (JioSaavn + YouTube Music + your top week) with library / download state per song |
+| | POST `/api/home/download`, POST `/api/home/refresh` | Download a chart song via Song Drop (finds it on YouTube Music); force a refetch |
+| Delete | POST `/api/library/delete` `{song_ids}`, DELETE `/api/songs/{id}` | Move songs (and `.lrc`) to `MUSIC_DIR/.symphony-recycle-bin/` (has `.ndignore`); Song Drop forgets their video ids |
+| | GET `/api/trash`, POST `/api/trash/{id}/restore`, DELETE `/api/trash/{id}` | Recycle bin; entries older than 30 days are purged every 6 h |
+| | POST `/api/downloads/{id}/cancel` | Stop a download (Song Drop kills yt-dlp and removes what it saved); for a finished one, move it to the recycle bin |
 | Recognition | POST `/api/recognize` (multipart `file`) | ShazamIO → AcoustID → AudD, then library + YouTube Music matches |
 | Library | GET `/api/library/duplicates`; POST `/api/playlists`, `/api/playlists/{id}/songs` | Duplicate finder; create/extend Navidrome playlists |
 
@@ -41,5 +46,5 @@ read-write), `AI_BASE_URL`, `AI_API_KEY`, `AI_MODELS`, `AI_TIMEOUT`, optional `A
 ## Develop
 ```
 pip install -r requirements.txt pytest
-python -m pytest -q        # 35 tests, uses ffmpeg to make sample mp3/m4a/flac files
+python -m pytest -q        # 44 tests, uses ffmpeg to make sample mp3/m4a/flac files
 ```

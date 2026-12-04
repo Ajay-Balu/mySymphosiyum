@@ -224,6 +224,11 @@ public class PlaylistPageFragment extends Fragment implements ClickCallback {
         } else if (item.getItemId() == R.id.action_hub_similar_playlist) {
             com.eddyizm.tempus.hub.HubMenu.similarForPlaylist(requireActivity(), playlistPageViewModel.getPlaylist().getId(), playlistPageViewModel.getPlaylist().getName());
             return true;
+        } else if (item.getItemId() == R.id.action_hub_select) {
+            com.eddyizm.tempus.hub.HubSelectActivity.start(requireActivity(),
+                    songHorizontalAdapter != null ? songHorizontalAdapter.getItems() : null,
+                    playlistPageViewModel.getPlaylist().getName());
+            return true;
         } else if (item.getItemId() == R.id.action_hub_playlist_history) {
             com.eddyizm.tempus.hub.HubMenu.historyFor(requireActivity(), "playlist", playlistPageViewModel.getPlaylist().getId(), playlistPageViewModel.getPlaylist().getName());
             return true;

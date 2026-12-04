@@ -40,6 +40,17 @@ class FakeSongDrop:
     def retry(self, jid):
         return {"id": jid}
 
+    def cancel(self, jid):
+        for j in self.jobs_:
+            if j["id"] == jid:
+                j["status"] = "cancelled"
+        self.cancelled = getattr(self, "cancelled", []) + [jid]
+        return {"id": jid}
+
+    def forget(self, vids):
+        self.forgotten = getattr(self, "forgotten", []) + list(vids)
+        return {"removed": len(vids)}
+
     def ping(self):
         return True
 

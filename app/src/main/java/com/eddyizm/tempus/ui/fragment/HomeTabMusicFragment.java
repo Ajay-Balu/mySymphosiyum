@@ -149,6 +149,7 @@ public class HomeTabMusicFragment extends Fragment implements ClickCallback {
         initSharesView();
         initHomeReorganizer();
         initMusicFolderChangeListener();
+        initHubCharts();
 
         reorder();
     }
@@ -173,6 +174,7 @@ public class HomeTabMusicFragment extends Fragment implements ClickCallback {
         super.onResume();
         refreshSharesView();
         refreshPlaylistView();
+        if (hubCharts != null) hubCharts.refresh();
         if (topSongAdapter != null) setTopSongsMediaBrowserListenableFuture();
         if (starredSongAdapter != null) setStarredSongsMediaBrowserListenableFuture();
     }
@@ -186,7 +188,16 @@ public class HomeTabMusicFragment extends Fragment implements ClickCallback {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        hubCharts = null;
         bind = null;
+    }
+
+    private com.eddyizm.tempus.hub.HubHomeCharts hubCharts;
+
+    /** Chart shelves from Symphony Hub at the top of Home. */
+    private void initHubCharts() {
+        hubCharts = new com.eddyizm.tempus.hub.HubHomeCharts(this,
+                () -> mediaBrowserListenableFuture, this::reorder);
     }
 
     private void init() {
@@ -1215,6 +1226,13 @@ public class HomeTabMusicFragment extends Fragment implements ClickCallback {
                     break;
                 case Constants.HOME_SECTOR_SHARED:
                     desired.add(bind.sharesSector);
+                    break;
+                default:
+                    // mySymphosiyum chart rows (Tamil Top 50, ...), each its own section.
+                    if (com.eddyizm.tempus.hub.HubHomeSectors.isChart(sector.getId()) && hubCharts != null) {
+                        View chart = hubCharts.viewFor(sector.getId());
+                        if (chart != null) desired.add(chart);
+                    }
                     break;
             }
         }

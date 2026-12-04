@@ -14,6 +14,9 @@ mySymphosiyum is a fork of Tempus. The [mySymphosiyum features](#mysymphosiyum-f
     - [Lyrics and tags](#lyrics-and-tags)
     - [Identify a song](#identify-a-song)
     - [Library tools](#library-tools)
+    - [Home charts](#home-charts)
+    - [Deleting songs and the recycle bin](#deleting-songs-and-the-recycle-bin)
+    - [Stopping a download](#stopping-a-download)
     - [Sleep after N songs](#sleep-after-n-songs)
 - [Prerequisites](#prerequisites)
     - [Verified backends](#verified-backends)
@@ -108,6 +111,37 @@ If the hub can't be reached (no VPN, server down), the recording is kept and the
 ⋮ → **Library tools**:
 - **Explain my listening (AI)** – the AI reads your listening stats (top artists and songs, most-skipped songs, top playlists and albums of the last 90 days, listening by hour, hours in the last 30 days) and writes a short summary with 3 suggestions.
 - **Find duplicate songs** – groups songs that look like the same track.
+
+### Home charts
+The top of Home shows chart rows from Symphony Hub:
+
+| Row | Source | Updated |
+|---|---|---|
+| Tamil Top 50 | JioSaavn "Tamil: India Superhits Top 50" (fallback: YouTube Music Tamil weekly) | weekly |
+| Top India this week | YouTube Music "Top 100 Music Videos India" | weekly |
+| International Top 50 | JioSaavn "International: India Superhits Top 50" (fallback: YouTube Music International weekly) | weekly |
+| Trending today | YouTube Music "Trending 20 India" | daily |
+| Your top this week | Your own listening history (last 7 days) | live |
+| Most searched Tamil | JioSaavn | daily |
+| Today's Tamil Top 50 | JioSaavn "Trending Today" (Tamil) | daily |
+
+Each card shows the rank and a badge: **▶** the song is in your library (tap to play; the rest of that chart's library songs follow in order), **⬇** tap to download it with Song Drop (the badge spins while it downloads and turns into ▶ when Navidrome has it). The line under each row title says how many of its songs you already have.
+
+Each chart row is its own Home section, so **Reorganize** (bottom of Home) lists them (marked "(chart)") and you can move or hide them; restart the app after saving, as for the other sections.
+
+Tap a row's title (or long-press a card) for the whole chart with **Play all**, **Shuffle** and **Download missing**. Pull down to refresh. Plays started from a chart show up in history as "Chart: <name>".
+
+The hub fetches the charts every 3 hours and re-checks your library every 20 minutes. JioSaavn's chart data is unofficial and may change; if it fails, a chart falls back to YouTube Music or keeps its last copy. Rows are hidden when the hub isn't set up.
+
+### Deleting songs and the recycle bin
+- **One song:** song menu → **Delete from server**.
+- **Several songs:** **Select songs…** in a playlist's, album's or song list's ⋮ menu, or **Select** next to "Songs" in search. Tick songs (or Select all), then **Play**, **Queue** or **Delete**.
+- **Duplicates:** Library tools → Find duplicate songs. Each copy has ▶ and 🗑; **Delete extra copies** keeps the ★ copy of each song (lossless first, then the highest bitrate).
+
+Deleting always asks first. The file (and its `.lrc` lyrics) moves to a hidden recycle bin folder on the server that Navidrome doesn't scan, and an **Undo** bar appears for a few seconds. Library tools → **Recycle bin** lists deleted songs with **Restore** and **Delete for good**; anything older than 30 days is deleted for good automatically.
+
+### Stopping a download
+A song that is queued or downloading shows **✕** instead of a spinner (search, Song Drop downloads, AI results, full charts); on Home chart cards, tap the busy card and confirm **Stop**. Song Drop stops and removes anything it saved. Single songs often finish in about 10 seconds, so a finished download shows **🗑 Remove download** instead of ✓: it asks first and moves the song to the recycle bin. Either way the song can be downloaded again later.
 
 ### Sleep after N songs
 Now playing → sleep timer → **After N songs…**. The count left shows under the timer button; it stops at the end of the last song.

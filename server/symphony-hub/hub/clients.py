@@ -32,6 +32,17 @@ class SongDrop:
         r.raise_for_status()
         return r.json()
 
+    def cancel(self, job_id):
+        r = self.http.post(f"{self.base}/api/cancel", json={"id": job_id})
+        r.raise_for_status()
+        return r.json()
+
+    def forget(self, video_ids):
+        """Remove ids from Song Drop's archive so a deleted song can be downloaded again."""
+        r = self.http.post(f"{self.base}/api/forget", json={"video_ids": list(video_ids)})
+        r.raise_for_status()
+        return r.json()
+
     def ping(self):
         try:
             return self.http.get(f"{self.base}/api/ping", timeout=5).status_code == 200

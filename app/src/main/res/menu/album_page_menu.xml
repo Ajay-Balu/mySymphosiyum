@@ -25,6 +25,10 @@
         android:title="@string/hub_menu_similar_album"
         app:showAsAction="never" />
     <item
+        android:id="@+id/action_hub_select"
+        android:title="@string/hub_menu_select"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_hub_album_history"
         android:title="@string/hub_menu_play_history"
         app:showAsAction="never" />

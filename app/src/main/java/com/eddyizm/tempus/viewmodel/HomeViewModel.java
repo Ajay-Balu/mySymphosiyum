@@ -451,6 +451,13 @@ public class HomeViewModel extends AndroidViewModel {
                 sectors.add(new HomeSector(Constants.HOME_SECTOR_CONTINUE_LISTENING, getApplication().getString(R.string.home_title_continue_listening), true, 2));
                 Preferences.setHomeSectorList(sectors);
             }
+            // mySymphosiyum: chart rows from Symphony Hub are Home sections too.
+            if (com.eddyizm.tempus.hub.HubHomeSectors.addMissing(getApplication(), sectors)) {
+                Preferences.setHomeSectorList(sectors);
+            }
+        } else {
+            // No saved layout yet: use the default one (with the chart rows) so Home lays out sections in order.
+            sectors = HomeRearrangementViewModel.defaultSectors(getApplication());
         }
     }
 

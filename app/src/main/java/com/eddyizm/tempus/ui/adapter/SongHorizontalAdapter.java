@@ -327,6 +327,11 @@ public class SongHorizontalAdapter extends RecyclerView.Adapter<SongHorizontalAd
         return filtering;
     }
 
+    /** Songs as currently shown (after filtering/sorting). */
+    public List<Child> getItems() {
+        return new ArrayList<>(differ.getCurrentList());
+    }
+
     public Child getItem(int id) {
         return differ.getCurrentList().get(id);
     }

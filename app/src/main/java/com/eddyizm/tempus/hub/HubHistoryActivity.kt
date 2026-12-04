@@ -187,6 +187,7 @@ class HubHistoryActivity : AppCompatActivity() {
         "search" -> getString(R.string.hub_src_search)
         "ai" -> getString(R.string.hub_src_ai, name ?: "")
         "radio" -> getString(R.string.hub_src_radio)
+        "chart" -> getString(R.string.hub_src_chart, name ?: "")
         else -> getString(R.string.hub_src_queue)
     }
 

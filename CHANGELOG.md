@@ -4,7 +4,15 @@
 
 Fork of Tempus v4.32.0. Entries below the "Tempus" heading are upstream history.
 
-### Unreleased (2026-11-30)
+### Unreleased (2026-12-03)
+* **Delete songs from the server**: song menu → Delete from server; **Select songs…** (playlist, album and song-list menus, and Select in search) to delete, play or queue several; ✕/🗑 per copy and "Delete extra copies" in the duplicate finder. Every delete asks first, goes to a **recycle bin** on the server (Library tools → Recycle bin: restore or delete for good; emptied after 30 days) and shows **Undo**
+* **Stop a download**: ✕ on queued/downloading songs (search, charts, Song Drop downloads, AI results); a finished download shows 🗑 **Remove download** (asks first, goes to the recycle bin). Song Drop removes a stopped song's partial or just-saved file and forgets it, so it can be downloaded again later
+* **Home charts** at the top of Home: Tamil Top 50, Top India this week, International Top 50, Trending today, Your top this week, Most searched Tamil and Today's Tamil Top 50. Songs in your library play straight away (the chart becomes the queue); the rest download with Song Drop from the same card. Tap a chart's title for the full list with Play all, Shuffle and Download missing
+* Each chart row is a Home section: move or hide it in **Reorganize** like the other sections
+* Library: Playlists first, Music folders last
+* Hub 0.3.0: `/api/home` charts from JioSaavn (unofficial) and YouTube Music, each JioSaavn chart with a YouTube Music fallback, refreshed every 3 hours and matched to your library every 20 minutes
+
+### 2026-11-30
 * Lyrics page: **Download & sync lyrics** button when a song has none; found lyrics are shown first and only written into the file when you tap **Accept** (Reject discards them). Song menu lyrics use the same preview
 * Accepted lyrics show at once and are kept on the phone until Navidrome's rescan serves them (or 14 days)
 * **Identify song** home-screen widget: records 10 s without opening the app, result as a notification with Play or Download; if the hub can't be reached, up to 10 recordings are kept and identified one by one once it is back (also for the in-app Identify screen)
